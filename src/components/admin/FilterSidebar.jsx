@@ -1,14 +1,7 @@
 import React from "react";
+import { LBC_CATEGORIES } from "../../utils/categories";
 
-const categories = [
-  "All",
-  "Brand",
-  "Mototech",
-  "Accessories",
-  "Riding Gears",
-  "Touring & Luggage",
-  "Fuel Tank",
-];
+const categories = ["All", ...LBC_CATEGORIES];
 
 const FilterSidebar = ({
   selectedCategory,

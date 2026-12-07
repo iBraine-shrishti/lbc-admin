@@ -137,7 +137,7 @@ const EditBlog = () => {
                <span className="text-[0.55rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">{isEdit ? "Edit Post" : "New Post"}</span>
             </div>
             <h2 className="text-[1.8rem] font-black text-slate-900 uppercase tracking-tighter leading-none">
-              {isEdit ? "Update" : "Publish"} <span className="text-[#f59e0b] font-heading">Post</span>
+              {isEdit ? "Update" : "Publish"} <span className="text-slate-900 font-heading">Post</span>
             </h2>
           </div>
         </div>

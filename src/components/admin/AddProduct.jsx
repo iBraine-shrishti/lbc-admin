@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
+import { LBC_CATEGORIES } from "../../utils/categories";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import {
@@ -70,7 +71,7 @@ const AddProduct = () => {
     title: "",
     slug: "",
     weight: "",
-    category: "Accessories",
+    category: LBC_CATEGORIES[0],
     collections: [],
     description: "",
     long_description: "",
@@ -487,7 +488,7 @@ const AddProduct = () => {
                <span className="text-[0.55rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">{isEditMode ? "Edit Product" : "New Product"}</span>
             </div>
             <h2 className="text-[1.8rem] font-black text-slate-900 uppercase tracking-tighter leading-none">
-              {isEditMode ? "Update" : "Add"} <span className="text-[#f59e0b] font-heading">Product</span>
+              {isEditMode ? "Update" : "Add"} <span className="text-slate-900 font-heading">Product</span>
             </h2>
           </div>
         </div>
@@ -975,12 +976,11 @@ const AddProduct = () => {
                   value={formData.category}
                   className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none"
                 >
-                  <option value="Brand" className="bg-white text-slate-900">Brand</option>
-                  <option value="Mototech" className="bg-white text-slate-900">Mototech</option>
-                  <option value="Accessories" className="bg-white text-slate-900">Accessories</option>
-                  <option value="Riding Gears" className="bg-white text-slate-900">Riding Gears</option>
-                  <option value="Touring & Luggage" className="bg-white text-slate-900">Touring & Luggage</option>
-                  <option value="Fuel Tank" className="bg-white text-slate-900">Fuel Tank</option>
+                  {LBC_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat} className="bg-white text-slate-900">
+                      {cat}
+                    </option>
+                  ))}
                 </select>
               </div>
               

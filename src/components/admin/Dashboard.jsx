@@ -90,7 +90,7 @@ const Dashboard = () => {
               System Analytics
             </span>
           </div>
-          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none font-heading">Dashboard <span className="text-[#f59e0b]">Overview</span></h2>
+          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none font-heading">Dashboard <span className="text-slate-900 font-heading">Overview</span></h2>
           <p className="text-[0.72rem] font-bold text-slate-600 uppercase tracking-widest mt-2">
             Live metrics from system database
           </p>

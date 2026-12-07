@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { LBC_CATEGORIES } from "../../utils/categories";
 import {
   FaArrowLeft,
   FaSave,
@@ -29,7 +30,7 @@ const EditCollection = () => {
   const navigate = useNavigate();
   const isCreateMode = id === "new";
 
-  const [collection, setCollection] = useState({ title: "", category: "Brand", description: "" });
+  const [collection, setCollection] = useState({ title: "", category: LBC_CATEGORIES[0], description: "" });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [products, setProducts] = useState([]);
@@ -224,7 +225,7 @@ const EditCollection = () => {
                <span className="text-[0.55rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">{isCreateMode ? "New Collection" : "Edit Collection"}</span>
             </div>
             <h2 className="text-[1.8rem] font-black text-slate-900 uppercase tracking-tighter leading-none">
-              {isCreateMode ? "Create" : "Update"} <span className="text-[#f59e0b] font-heading">Collection</span>
+              {isCreateMode ? "Create" : "Update"} <span className="text-slate-900 font-heading">Collection</span>
             </h2>
           </div>
         </div>
@@ -279,16 +280,15 @@ const EditCollection = () => {
               <div className="space-y-2">
                 <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Navbar Category</label>
                 <select
-                  value={collection.category || "Brand"}
+                  value={collection.category || LBC_CATEGORIES[0]}
                   onChange={(e) => setCollection({ ...collection, category: e.target.value })}
                   className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none"
                 >
-                  <option value="Brand" className="bg-white text-slate-900">Brand</option>
-                  <option value="Mototech" className="bg-white text-slate-900">Mototech</option>
-                  <option value="Accessories" className="bg-white text-slate-900">Accessories</option>
-                  <option value="Riding Gears" className="bg-white text-slate-900">Riding Gears</option>
-                  <option value="Touring & Luggage" className="bg-white text-slate-900">Touring & Luggage</option>
-                  <option value="Fuel Tank" className="bg-white text-slate-900">Fuel Tank</option>
+                  {LBC_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat} className="bg-white text-slate-900">
+                      {cat}
+                    </option>
+                  ))}
                 </select>
               </div>
 

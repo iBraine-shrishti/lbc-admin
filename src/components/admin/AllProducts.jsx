@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEdit, FaTrash, FaPlus, FaSearch, FaChevronLeft, FaChevronRight, FaAngleDoubleLeft, FaAngleDoubleRight } from "react-icons/fa";
+import { LBC_CATEGORIES } from "../../utils/categories";
 
 const AllProducts = () => {
   const [products, setProducts] = useState([]);
@@ -19,12 +20,7 @@ const AllProducts = () => {
 
   const categoryOptions = [
     { label: "All Categories", value: "All" },
-    { label: "Brand", value: "Brand" },
-    { label: "Mototech", value: "Mototech" },
-    { label: "Accessories", value: "Accessories" },
-    { label: "Riding Gears", value: "Riding Gears" },
-    { label: "Touring & Luggage", value: "Touring & Luggage" },
-    { label: "Fuel Tank", value: "Fuel Tank" },
+    ...LBC_CATEGORIES.map((cat) => ({ label: cat, value: cat })),
   ];
 
   useEffect(() => {
@@ -103,7 +99,7 @@ const AllProducts = () => {
             <div className="w-2.5 h-2.5 bg-[#f59e0b] rounded-full animate-pulse ring-2 ring-[#f59e0b]/20 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
             <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">Inventory Management</span>
           </div>
-          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">All <span className="text-[#f59e0b] font-heading">Products</span></h2>
+          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">All <span className="text-slate-900 font-heading">Products</span></h2>
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing {filteredProducts.length} Products</p>
         </div>
 

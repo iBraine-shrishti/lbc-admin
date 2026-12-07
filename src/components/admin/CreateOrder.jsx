@@ -428,7 +428,7 @@ const CreateOrder = () => {
             </span>
           </div>
           <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">
-            Create <span className="text-[#f59e0b] font-heading">Custom Order</span>
+            Create <span className="text-slate-900 font-heading">Custom Order</span>
           </h2>
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">
             Fill customer details, apply per-product discounts, and configure payment status

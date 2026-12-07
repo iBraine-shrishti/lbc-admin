@@ -18,14 +18,9 @@ import {
   FaCheck,
 } from "react-icons/fa";
 
-const CATEGORIES = [
-  "Brand",
-  "Mototech",
-  "Accessories",
-  "Riding Gears",
-  "Touring & Luggage",
-  "Fuel Tank",
-];
+import { LBC_CATEGORIES } from "../../utils/categories";
+
+const CATEGORIES = LBC_CATEGORIES;
 
 const CreateDiscount = () => {
   const navigate = useNavigate();
@@ -322,7 +317,7 @@ const CreateDiscount = () => {
               </span>
             </div>
             <h2 className="text-[1.8rem] font-black text-slate-900 uppercase tracking-tighter leading-none">
-              {isEditMode ? "Edit" : "Create"} <span className="text-[#f59e0b] font-heading">Discount</span>
+              {isEditMode ? "Edit" : "Create"} <span className="text-slate-900 font-heading">Discount</span>
             </h2>
           </div>
         </div>

@@ -242,7 +242,7 @@ const TopSellingAdmin = () => {
             </span>
           </div>
           <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none flex items-center gap-3">
-            Top Selling <span className="text-[#f59e0b] font-heading">Items</span> <FaFire className="text-[#f59e0b] text-2xl" />
+            Top Selling <span className="text-slate-900 font-heading">Items</span> <FaFire className="text-amber-500 text-2xl" />
           </h2>
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">
             Control the exact products and order displayed in the Top Selling section on the Storefront Homepage

@@ -165,7 +165,7 @@ const FAQs = () => {
             <div className="w-2.5 h-2.5 bg-[#f59e0b] rounded-full animate-pulse ring-2 ring-[#f59e0b]/20 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
             <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">Product Help</span>
           </div>
-          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">Frequently Asked <span className="text-[#f59e0b] font-heading">Questions</span></h2>
+          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">Frequently Asked <span className="text-slate-900 font-heading">Questions</span></h2>
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing {faqs.length} Collapsible Help Items</p>
         </div>
 
