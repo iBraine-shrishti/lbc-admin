@@ -40,7 +40,7 @@ const quillModules = {
     [{ list: "ordered" }, { list: "bullet" }],
     [{ color: [] }, { background: [] }],
     [{ align: [] }],
-    ["link", "clean"],
+    ["link", "image", "clean"],
   ],
 };
 
@@ -57,6 +57,7 @@ const quillFormats = [
   "background",
   "align",
   "link",
+  "image",
 ];
 
 const AddProduct = () => {
@@ -94,6 +95,17 @@ const AddProduct = () => {
   const [variants, setVariants] = useState([]);
   const [imagePickerVariantIndex, setImagePickerVariantIndex] = useState(null);
 
+  // 6 Main Features state (matching storefront ProductPage)
+  const [features, setFeatures] = useState(() =>
+    Array.from({ length: 6 }, () => ({ title: "", desc: "" }))
+  );
+
+  // Product Bundles state + filterable product list
+  const [bundles, setBundles] = useState([]);
+  const [allCatalogProducts, setAllCatalogProducts] = useState([]);
+  const [bundleSearch, setBundleSearch] = useState("");
+  const [inTheBoxText, setInTheBoxText] = useState("");
+
   useEffect(() => {
     if (imagePickerVariantIndex !== null) {
       document.body.style.overflow = "hidden";
@@ -117,6 +129,11 @@ const AddProduct = () => {
       .then((res) => res.json())
       .then((data) => setCollections(data))
       .catch((err) => console.error("Error loading collections:", err));
+
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/products/`)
+      .then((res) => res.json())
+      .then((data) => setAllCatalogProducts(Array.isArray(data) ? data : []))
+      .catch((err) => console.error("Error loading products for bundles:", err));
   }, []);
 
   const [productId, setProductId] = useState(null);
@@ -187,6 +204,20 @@ const AddProduct = () => {
             feature: data.feature || "",
             specifications: data.specifications || "",
           });
+
+          if (Array.isArray(data.features) && data.features.length > 0) {
+            const padded = Array.from({ length: 6 }, (_, i) => ({
+              title: data.features[i]?.title || "",
+              desc: data.features[i]?.desc || "",
+            }));
+            setFeatures(padded);
+          }
+          if (Array.isArray(data.bundles)) {
+            setBundles(data.bundles);
+          }
+          if (Array.isArray(data.in_the_box)) {
+            setInTheBoxText(data.in_the_box.join("\n"));
+          }
 
           if (data.image) {
             setMainPreview(cleanImageUrl(data.image));
@@ -404,6 +435,12 @@ const AddProduct = () => {
       data.append("reordered_image_ids", JSON.stringify(existingIds));
     }
 
+    const cleanFeatures = features.filter((f) => f.title.trim() || f.desc.trim());
+    data.append("features", JSON.stringify(cleanFeatures));
+    data.append("bundles", JSON.stringify(bundles));
+    const boxItems = inTheBoxText.split("\n").map((s) => s.trim()).filter(Boolean);
+    data.append("in_the_box", JSON.stringify(boxItems));
+
     // Attach structured color variants data & individual variant photos
     if (variants.length > 0) {
       const variantsPayload = variants.map((v) => ({
@@ -546,31 +583,194 @@ const AddProduct = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Description</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Short Summary / Tagline</label>
                 <ReactQuill
                   theme="snow"
                   value={formData.description}
                   onChange={(content) => setFormData((prev) => ({ ...prev, description: content }))}
                   modules={quillModules}
                   formats={quillFormats}
-                  placeholder="Enter product description with rich text, bold, tables..."
+                  placeholder="Short product tagline or summary..."
                   className="bg-white rounded-xl text-slate-900"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Big Description (Specs Section)</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Big Description (Supports Rich Text & Images)</label>
                 <ReactQuill
                   theme="snow"
                   value={formData.long_description}
                   onChange={(content) => setFormData((prev) => ({ ...prev, long_description: content }))}
                   modules={quillModules}
                   formats={quillFormats}
-                  placeholder="Enter detailed long description, formatting, tables..."
+                  placeholder="Enter detailed long description, images, formatting, tables..."
                   className="bg-white rounded-xl text-slate-900"
                 />
               </div>
             </div>
+          </div>
+
+          {/* 6 MAIN FEATURES (MATCHING STOREFRONT PRODUCT PAGE) */}
+          <div className="bg-white shadow-sm backdrop-blur-xl border border-slate-200 p-8 rounded-[2rem] space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div className="flex items-center gap-4">
+                <FaInfoCircle className="text-[#b89000]" />
+                <h3 className="text-[0.8rem] font-black text-slate-900 uppercase tracking-[0.2em]">Features (6 Main Feature Cards)</h3>
+              </div>
+              <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-wider">Shown on Product Page</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {features.map((feat, idx) => (
+                <div key={idx} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
+                  <div className="text-[0.6rem] font-black text-slate-500 uppercase tracking-widest">
+                    Feature 0{idx + 1}
+                  </div>
+                  <input
+                    type="text"
+                    value={feat.title}
+                    onChange={(e) => {
+                      const next = [...features];
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setFeatures(next);
+                    }}
+                    placeholder={`Feature ${idx + 1} Title (e.g. 6" Ultrabright Display)`}
+                    className="w-full bg-white border border-slate-200 px-3.5 py-2.5 rounded-xl text-slate-900 text-xs font-bold outline-none focus:border-[#FECD08]"
+                  />
+                  <textarea
+                    rows="2"
+                    value={feat.desc}
+                    onChange={(e) => {
+                      const next = [...features];
+                      next[idx] = { ...next[idx], desc: e.target.value };
+                      setFeatures(next);
+                    }}
+                    placeholder="Feature description..."
+                    className="w-full bg-white border border-slate-200 px-3.5 py-2 rounded-xl text-slate-800 text-xs outline-none focus:border-[#FECD08]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* PRODUCT BUNDLES (ADD BUNDLE + FILTERABLE PRODUCT DROPDOWN) */}
+          <div className="bg-white shadow-sm backdrop-blur-xl border border-slate-200 p-8 rounded-[2rem] space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4 flex-wrap gap-3">
+              <div className="flex items-center gap-4">
+                <FaCube className="text-[#b89000]" />
+                <h3 className="text-[0.8rem] font-black text-slate-900 uppercase tracking-[0.2em]">Product Bundles</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setBundles((prev) => [
+                    ...prev,
+                    { id: `bundle-${Date.now()}`, product_id: "", name: "", priceOffset: 0, desc: "" },
+                  ])
+                }
+                className="px-4 py-2 rounded-xl bg-[#FECD08] hover:bg-[#e6b800] text-[#212121] text-[0.65rem] font-black uppercase tracking-wider cursor-pointer transition-all"
+              >
+                + Add Bundle
+              </button>
+            </div>
+
+            {bundles.length > 0 && (
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  value={bundleSearch}
+                  onChange={(e) => setBundleSearch(e.target.value)}
+                  placeholder="Filter products in bundle dropdown by name or SKU..."
+                  className="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:border-[#FECD08]"
+                />
+                {bundles.map((b, idx) => {
+                  const filteredCatalog = allCatalogProducts.filter((p) => {
+                    if (productId && p.id === productId) return false;
+                    const q = bundleSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      (p.title || "").toLowerCase().includes(q) ||
+                      (p.sku || "").toLowerCase().includes(q) ||
+                      (p.category || "").toLowerCase().includes(q)
+                    );
+                  });
+                  return (
+                    <div key={b.id || idx} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[0.6rem] font-black text-slate-500 uppercase tracking-widest">
+                          Bundle #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setBundles((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-red-500 hover:text-red-700 text-[0.65rem] font-bold uppercase cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <select
+                          value={b.product_id || ""}
+                          onChange={(e) => {
+                            const selected = allCatalogProducts.find((p) => String(p.id) === e.target.value);
+                            setBundles((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      product_id: selected ? selected.id : "",
+                                      slug: selected ? selected.slug : "",
+                                      image: selected ? selected.image : "",
+                                      name: item.name || (selected ? `+ ${selected.title}` : ""),
+                                      priceOffset: item.priceOffset || (selected ? Number(selected.price || 0) : 0),
+                                    }
+                                  : item
+                              )
+                            );
+                          }}
+                          className="w-full bg-white border border-slate-200 p-3 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#FECD08]"
+                        >
+                          <option value="">Select Product to Bundle...</option>
+                          {filteredCatalog.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.title} (₹{Number(p.price || 0).toLocaleString()})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          value={b.name || ""}
+                          onChange={(e) =>
+                            setBundles((prev) => prev.map((it, i) => (i === idx ? { ...it, name: e.target.value } : it)))
+                          }
+                          placeholder="Bundle Option Label (e.g. Touring Pro Bundle)"
+                          className="w-full bg-white border border-slate-200 p-3 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#FECD08]"
+                        />
+                        <input
+                          type="number"
+                          value={b.priceOffset ?? 0}
+                          onChange={(e) =>
+                            setBundles((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, priceOffset: Number(e.target.value) || 0 } : it))
+                            )
+                          }
+                          placeholder="Extra Bundle Price (₹)"
+                          className="w-full bg-white border border-slate-200 p-3 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#FECD08]"
+                        />
+                        <input
+                          type="text"
+                          value={b.desc || ""}
+                          onChange={(e) =>
+                            setBundles((prev) => prev.map((it, i) => (i === idx ? { ...it, desc: e.target.value } : it)))
+                          }
+                          placeholder="Bundle description (e.g. Includes mount + guard)"
+                          className="w-full bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-800 outline-none focus:border-[#FECD08]"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* MEDIA UPLOADS */}
@@ -954,7 +1154,17 @@ const AddProduct = () => {
                   rows="5"
                   onChange={handleChange}
                   className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-mono outline-none focus:border-[#FECD08] transition-all no-scrollbar"
-                  placeholder="MATERIAL: STEEL&#10;FINISH: MATTE&#10;COMPATIBILITY: THAR"
+                  placeholder="Display Size: 6.0 inch HD&#10;Water Rating: IPX7 Waterproof"
+                ></textarea>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">What's In The Box (One Item Per Line)</label>
+                <textarea
+                  value={inTheBoxText}
+                  rows="4"
+                  onChange={(e) => setInTheBoxText(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-mono outline-none focus:border-[#FECD08] transition-all no-scrollbar"
+                  placeholder="Main Unit&#10;Handlebar Mount Kit&#10;Power Cable&#10;1-Year Warranty Card"
                 ></textarea>
               </div>
             </div>
@@ -969,28 +1179,22 @@ const AddProduct = () => {
             
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Category</label>
-                <select
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Auto-Assigned Category (From Collections)
+                </label>
+                <input
+                  type="text"
                   name="category"
-                  onChange={handleChange}
                   value={formData.category}
-                  required
-                  className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none"
-                >
-                  <option value="" disabled className="bg-white text-slate-400">
-                    Select Category
-                  </option>
-                  {LBC_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat} className="bg-white text-slate-900">
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+                  readOnly
+                  placeholder="Select a category in Collections below..."
+                  className="w-full bg-slate-100 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none cursor-not-allowed"
+                />
               </div>
               
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Collections</label>
-                <div className="max-h-[160px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 scrollbar-thin">
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Collections / Categories</label>
+                <div className="max-h-[200px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 scrollbar-thin">
                   {collections.map((coll) => {
                     const isChecked = formData.collections?.includes(coll.id);
                     return (
@@ -1002,7 +1206,14 @@ const AddProduct = () => {
                             const newCols = e.target.checked
                               ? [...(formData.collections || []), coll.id]
                               : (formData.collections || []).filter(id => id !== coll.id);
-                            setFormData({ ...formData, collections: newCols });
+                            const nonTopSelected = collections.filter(
+                              (c) => newCols.includes(c.id) && c.title.toLowerCase() !== "top selling items"
+                            );
+                            const autoCategory =
+                              nonTopSelected.length > 0
+                                ? nonTopSelected[nonTopSelected.length - 1].title
+                                : "";
+                            setFormData({ ...formData, collections: newCols, category: autoCategory });
                           }}
                           className="accent-[#FECD08] rounded"
                         />
