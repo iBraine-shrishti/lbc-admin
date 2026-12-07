@@ -30,7 +30,7 @@ const EditCollection = () => {
   const navigate = useNavigate();
   const isCreateMode = id === "new";
 
-  const [collection, setCollection] = useState({ title: "", category: LBC_CATEGORIES[0], description: "" });
+  const [collection, setCollection] = useState({ title: "", category: "", description: "" });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [products, setProducts] = useState([]);
@@ -280,10 +280,13 @@ const EditCollection = () => {
               <div className="space-y-2">
                 <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Navbar Category</label>
                 <select
-                  value={collection.category || LBC_CATEGORIES[0]}
+                  value={collection.category || ""}
                   onChange={(e) => setCollection({ ...collection, category: e.target.value })}
                   className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none"
                 >
+                  <option value="" disabled className="bg-white text-slate-400">
+                    Select Category
+                  </option>
                   {LBC_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat} className="bg-white text-slate-900">
                       {cat}

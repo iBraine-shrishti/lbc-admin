@@ -71,7 +71,7 @@ const AddProduct = () => {
     title: "",
     slug: "",
     weight: "",
-    category: LBC_CATEGORIES[0],
+    category: "",
     collections: [],
     description: "",
     long_description: "",
@@ -974,8 +974,12 @@ const AddProduct = () => {
                   name="category"
                   onChange={handleChange}
                   value={formData.category}
+                  required
                   className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none"
                 >
+                  <option value="" disabled className="bg-white text-slate-400">
+                    Select Category
+                  </option>
                   {LBC_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat} className="bg-white text-slate-900">
                       {cat}
