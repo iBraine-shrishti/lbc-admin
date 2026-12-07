@@ -37,6 +37,7 @@ const AdminSidebar = ({
       location.pathname.includes("/products") ||
       location.pathname.includes("/add-product") ||
       location.pathname.includes("/inventory") ||
+      location.pathname.includes("/categories") ||
       location.pathname.includes("/collections")
     ) {
       return "products";
@@ -249,7 +250,7 @@ const AdminSidebar = ({
                 { name: "All Products", path: "/react-admin/products" },
                 { name: "Add Product", path: "/react-admin/add-product" },
                 { name: "Top Selling Items", path: "/react-admin/top-selling" },
-                { name: "Collections", path: "/react-admin/products/collections" },
+                { name: "Categories", path: "/react-admin/products/categories" },
                 { name: "Inventory", path: "/react-admin/products/inventory" },
               ].map((sub) => (
                 <Link

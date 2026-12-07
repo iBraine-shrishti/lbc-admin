@@ -52,7 +52,9 @@ function App() {
             {/* Edit Product (Reusing same component) */}
             <Route path="edit-product/:slug" element={<AddProduct />} />
             <Route path="products" element={<AllProducts />} />
-            <Route path="products/collections" element={<Collections />} />
+            <Route path="products/categories" element={<Collections />} />
+            <Route path="products/categories/:id" element={<EditCollection />} />
+            <Route path="products/collections" element={<Navigate to="/react-admin/products/categories" replace />} />
             <Route path="products/collections/:id" element={<EditCollection />} />
             <Route path="products/inventory" element={<Inventory />} />
             <Route path="top-selling" element={<TopSellingAdmin />} />

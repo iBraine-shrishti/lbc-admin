@@ -60,15 +60,15 @@ const Collections = () => {
             <div className="w-2.5 h-2.5 bg-[#f59e0b] rounded-full animate-pulse ring-2 ring-[#f59e0b]/20 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
             <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">Organization</span>
           </div>
-          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">All <span className="text-slate-900 font-heading">Collections</span></h2>
-          <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing {collections.length} Product Groups</p>
+          <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">All <span className="text-slate-900 font-heading">Categories</span></h2>
+          <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing {collections.length} Product Categories</p>
         </div>
 
         <Link
-          to="/react-admin/products/collections/new"
+          to="/react-admin/products/categories/new"
           className="group relative overflow-hidden bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] transition-all flex items-center gap-2 hover:shadow-[0_10px_30px_rgba(251,176,59,0.3)] hover:-translate-y-1"
         >
-          <span className="relative z-10 flex items-center gap-2"><FaPlus size={10} /> Create Collection</span>
+          <span className="relative z-10 flex items-center gap-2"><FaPlus size={10} /> Create Category</span>
           <div className="absolute inset-0 bg-white translate-y-[100%] transition-transform duration-500 group-hover:translate-y-0"></div>
         </Link>
       </div>
@@ -78,7 +78,7 @@ const Collections = () => {
         {/* TAB BAR */}
         <div className="p-6 border-b border-slate-200 flex items-center bg-slate-50">
            <div className="flex gap-2">
-              <button className="px-6 py-2 rounded-full text-[0.6rem] font-black uppercase tracking-widest bg-[#FECD08] text-[#212121] font-bold shadow-md shadow-[#FECD08]/20 transition-all">All Collections</button>
+              <button className="px-6 py-2 rounded-full text-[0.6rem] font-black uppercase tracking-widest bg-[#FECD08] text-[#212121] font-bold shadow-md shadow-[#FECD08]/20 transition-all">All Categories</button>
            </div>
         </div>
 
@@ -87,7 +87,7 @@ const Collections = () => {
           {loading ? (
             <div className="py-40 flex flex-col items-center justify-center">
                <div className="w-10 h-10 border-t-2 border-orm-gold rounded-full animate-spin mb-4"></div>
-               <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-500">Loading Collections...</span>
+               <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-500">Loading Categories...</span>
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
@@ -97,7 +97,7 @@ const Collections = () => {
                      <input type="checkbox" className="accent-orm-gold" />
                   </th>
                   <th width="100" className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Visual</th>
-                  <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Collection Name</th>
+                  <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Category Name</th>
                   <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500 text-right">Product Count</th>
                 </tr>
               </thead>
@@ -106,7 +106,7 @@ const Collections = () => {
                   collections.map((col) => (
                     <tr
                       key={col.id}
-                      onClick={() => navigate(`/react-admin/products/collections/${col.id}`)}
+                      onClick={() => navigate(`/react-admin/products/categories/${col.id}`)}
                       className="group transition-all hover:bg-slate-100/50 cursor-pointer"
                     >
                       <td className="p-6">
@@ -136,8 +136,8 @@ const Collections = () => {
                   <tr>
                     <td colSpan="4" className="p-20 text-center">
                        <div className="space-y-4">
-                          <p className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-300">No collections found</p>
-                          <Link to="/react-admin/products/collections/new" className="text-[#b89000] text-[0.65rem] font-black uppercase tracking-widest hover:underline">Create First Collection &rarr;</Link>
+                          <p className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-300">No categories found</p>
+                          <Link to="/react-admin/products/categories/new" className="text-[#b89000] text-[0.65rem] font-black uppercase tracking-widest hover:underline">Create First Category &rarr;</Link>
                        </div>
                     </td>
                   </tr>

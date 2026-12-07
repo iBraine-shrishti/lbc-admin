@@ -161,7 +161,7 @@ const Dashboard = () => {
         <div className="grid grid-cols-5 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2">
           {[
             { label: "Products", count: stats?.summary?.products_count || 0, link: "/react-admin/products", icon: <FaBoxes className="text-red-500" /> },
-            { label: "Collections", count: stats?.summary?.collections_count || 0, link: "/react-admin/products/collections", icon: <FaList className="text-blue-500" /> },
+            { label: "Categories", count: stats?.summary?.collections_count || 0, link: "/react-admin/products/categories", icon: <FaList className="text-blue-500" /> },
             { label: "Discounts", count: stats?.summary?.coupons_count || 0, link: "/react-admin/discount", icon: <FaTags className="text-emerald-500" /> },
             { label: "Blog Posts", count: stats?.summary?.blogs_count || 0, link: "/react-admin/blog", icon: <FaBlog className="text-amber-500" /> },
             { label: "FAQs", count: stats?.summary?.faqs_count || 0, link: "/react-admin/faqs", icon: <FaQuestionCircle className="text-violet-500" /> },
