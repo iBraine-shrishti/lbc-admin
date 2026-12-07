@@ -159,7 +159,7 @@ const OrderNotificationToast = () => {
 
   const handleViewOrder = (orderId, toastId) => {
     removeToast(toastId);
-    navigate(`/react-admin/orders/${orderId}`);
+    navigate(`/orders/${orderId}`);
   };
 
   // Trigger a test alert to verify sound and UI

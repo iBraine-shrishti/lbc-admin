@@ -107,7 +107,7 @@ const AdminSidebar = ({
       <div className="mb-6 flex items-center justify-between pb-4 border-b border-white/10">
         {!isCollapsed || isMobileOpen ? (
           <>
-            <Link to="/react-admin/dashboard" className="block group min-w-0">
+            <Link to="/dashboard" className="block group min-w-0">
               <img
                 src="/images/lbcmoto-logo.png"
                 alt="LBC Moto Admin"
@@ -146,7 +146,7 @@ const AdminSidebar = ({
             >
               <FaBars size={14} />
             </button>
-            <Link to="/react-admin/dashboard" title="Dashboard">
+            <Link to="/dashboard" title="Dashboard">
               <img
                 src="/fav-icon.png"
                 onError={(e) => {
@@ -171,19 +171,19 @@ const AdminSidebar = ({
 
         {/* DASHBOARD */}
         <Link
-          to="/react-admin/dashboard"
+          to="/dashboard"
           title="Dashboard"
           className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
             isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
           } ${
-            isActive("/react-admin/dashboard")
+            isActive("/dashboard")
               ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
               : "text-slate-300 hover:bg-white/5 hover:text-white"
           }`}
         >
           <FaChartLine
             className={`text-base shrink-0 ${
-              isActive("/react-admin/dashboard")
+              isActive("/dashboard")
                 ? "text-[#212121]"
                 : "text-slate-400 group-hover:text-[#FECD08]"
             }`}
@@ -193,19 +193,19 @@ const AdminSidebar = ({
 
         {/* TOP SELLING ITEMS */}
         <Link
-          to="/react-admin/top-selling"
+          to="/top-selling"
           title="Top Selling Items"
           className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
             isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
           } ${
-            isActive("/react-admin/top-selling")
+            isActive("/top-selling")
               ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
               : "text-slate-300 hover:bg-white/5 hover:text-white"
           }`}
         >
           <FaFire
             className={`text-base shrink-0 ${
-              isActive("/react-admin/top-selling")
+              isActive("/top-selling")
                 ? "text-[#212121]"
                 : "text-amber-400 group-hover:text-amber-300"
             }`}
@@ -247,11 +247,11 @@ const AdminSidebar = ({
           {isProductsOpen && (!isCollapsed || isMobileOpen) && (
             <div className="flex flex-col pl-10 mt-1 gap-1 animate-fadeInUp border-l border-white/10 ml-4">
               {[
-                { name: "All Products", path: "/react-admin/products" },
-                { name: "Add Product", path: "/react-admin/add-product" },
-                { name: "Top Selling Items", path: "/react-admin/top-selling" },
-                { name: "Categories", path: "/react-admin/products/categories" },
-                { name: "Inventory", path: "/react-admin/products/inventory" },
+                { name: "All Products", path: "/products" },
+                { name: "Add Product", path: "/add-product" },
+                { name: "Top Selling Items", path: "/top-selling" },
+                { name: "Categories", path: "/products/categories" },
+                { name: "Inventory", path: "/products/inventory" },
               ].map((sub) => (
                 <Link
                   key={sub.path}
@@ -301,8 +301,8 @@ const AdminSidebar = ({
           {isOrdersOpen && (!isCollapsed || isMobileOpen) && (
             <div className="flex flex-col pl-10 mt-1 gap-1 animate-fadeInUp border-l border-white/10 ml-4">
               {[
-                { name: "All Orders", path: "/react-admin/orders" },
-                { name: "Create Order", path: "/react-admin/orders/new" },
+                { name: "All Orders", path: "/orders" },
+                { name: "Create Order", path: "/orders/new" },
               ].map((sub) => (
                 <Link
                   key={sub.path}
@@ -352,8 +352,8 @@ const AdminSidebar = ({
           {isCustomersOpen && (!isCollapsed || isMobileOpen) && (
             <div className="flex flex-col pl-10 mt-1 gap-1 animate-fadeInUp border-l border-white/10 ml-4">
               {[
-                { name: "All Customers", path: "/react-admin/customers" },
-                { name: "Segments", path: "/react-admin/customers/segments" },
+                { name: "All Customers", path: "/customers" },
+                { name: "Segments", path: "/customers/segments" },
               ].map((sub) => (
                 <Link
                   key={sub.path}
@@ -373,19 +373,19 @@ const AdminSidebar = ({
 
         {/* DISCOUNTS */}
         <Link
-          to="/react-admin/discount"
+          to="/discount"
           title="Discounts"
           className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
             isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
           } ${
-            isActive("/react-admin/discount")
+            isActive("/discount")
               ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
               : "text-slate-300 hover:bg-white/5 hover:text-white"
           }`}
         >
           <FaTags
             className={`text-base shrink-0 ${
-              isActive("/react-admin/discount")
+              isActive("/discount")
                 ? "text-[#212121]"
                 : "text-slate-400 group-hover:text-[#FECD08]"
             }`}
@@ -395,19 +395,19 @@ const AdminSidebar = ({
 
         {/* FAQS */}
         <Link
-          to="/react-admin/faqs"
+          to="/faqs"
           title="FAQs"
           className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
             isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
           } ${
-            isActive("/react-admin/faqs")
+            isActive("/faqs")
               ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
               : "text-slate-300 hover:bg-white/5 hover:text-white"
           }`}
         >
           <FaQuestionCircle
             className={`text-base shrink-0 ${
-              isActive("/react-admin/faqs")
+              isActive("/faqs")
                 ? "text-[#212121]"
                 : "text-slate-400 group-hover:text-[#FECD08]"
             }`}
@@ -447,8 +447,8 @@ const AdminSidebar = ({
           {isBlogOpen && (!isCollapsed || isMobileOpen) && (
             <div className="flex flex-col pl-10 mt-1 gap-1 animate-fadeInUp border-l border-white/10 ml-4">
               {[
-                { name: "All Posts", path: "/react-admin/blog" },
-                { name: "Categories", path: "/react-admin/blog/categories" },
+                { name: "All Posts", path: "/blog" },
+                { name: "Categories", path: "/blog/categories" },
               ].map((sub) => (
                 <Link
                   key={sub.path}

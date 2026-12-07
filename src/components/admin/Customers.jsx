@@ -231,7 +231,7 @@ const Customers = () => {
                           <tr
                             key={cust.id}
                             className="group transition-all hover:bg-slate-100/50 cursor-pointer"
-                            onClick={() => navigate(`/react-admin/customers/${cust.email}`)}
+                            onClick={() => navigate(`/customers/${cust.email}`)}
                           >
                             <td className="p-6" onClick={(e) => e.stopPropagation()}>
                                <input type="checkbox" className="accent-orm-gold" />

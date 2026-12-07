@@ -212,7 +212,7 @@ const Orders = () => {
     return matchesSearch;
   });
 
-  const handleRowClick = (id) => navigate(`/react-admin/orders/${id}`);
+  const handleRowClick = (id) => navigate(`/orders/${id}`);
 
   return (
     <div className="space-y-8 animate-fadeInUp">
@@ -248,7 +248,7 @@ const Orders = () => {
             )}
           </button>
           <button
-            onClick={() => navigate("/react-admin/orders/new")}
+            onClick={() => navigate("/orders/new")}
             className="bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.6rem] uppercase tracking-[0.2em] transition-all hover:bg-[#c82237] active:scale-95 shadow-md flex items-center gap-2"
           >
             + Create Order

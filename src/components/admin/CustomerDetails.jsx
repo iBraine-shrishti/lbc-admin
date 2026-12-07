@@ -94,7 +94,7 @@ const CustomerDetails = () => {
   if (!customer) {
     return (
       <div className="text-center py-40">
-        <Link to="/react-admin/customers" className="text-slate-700 text-[0.65rem] font-black uppercase tracking-[0.2em] flex items-center gap-2 justify-center mb-6 hover:text-[#b89000] transition-colors">
+        <Link to="/customers" className="text-slate-700 text-[0.65rem] font-black uppercase tracking-[0.2em] flex items-center gap-2 justify-center mb-6 hover:text-[#b89000] transition-colors">
           <FaArrowLeft /> Back to Customers
         </Link>
         <div className="text-slate-500 font-black uppercase tracking-widest">Customer Entry Not Found</div>
@@ -116,7 +116,7 @@ const CustomerDetails = () => {
 
       if (res.ok) {
         alert(`Customer '${displayName}' deleted successfully.`);
-        navigate("/react-admin/customers");
+        navigate("/customers");
       } else {
         alert("Failed to delete customer.");
       }
@@ -131,7 +131,7 @@ const CustomerDetails = () => {
       {/* HEADER SECTION */}
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <Link to="/react-admin/customers" className="text-slate-700 text-[0.65rem] font-black uppercase tracking-[0.2em] flex items-center gap-2 hover:text-[#b89000] transition-colors">
+          <Link to="/customers" className="text-slate-700 text-[0.65rem] font-black uppercase tracking-[0.2em] flex items-center gap-2 hover:text-[#b89000] transition-colors">
             <FaArrowLeft /> Back to Customers
           </Link>
           <button
@@ -217,7 +217,7 @@ const CustomerDetails = () => {
                     <div className="flex justify-between items-center flex-wrap gap-2 pb-4 border-b border-slate-200/60">
                       <div className="flex items-center gap-4">
                         <Link
-                          to={`/react-admin/orders/${order.id}`}
+                          to={`/orders/${order.id}`}
                           className="font-black text-xs text-slate-900 hover:text-[#b89000] transition-colors uppercase tracking-wider"
                         >
                           Order #{order.id}

@@ -403,7 +403,7 @@ const OrderDetails = () => {
       if (res.ok) {
         const data = await res.json().catch(() => ({}));
         alert(data.message || `Order #${order.id} moved to Deleted log successfully.`);
-        navigate("/react-admin/orders");
+        navigate("/orders");
       } else {
         alert("Failed to delete order.");
       }
@@ -753,9 +753,9 @@ const OrderDetails = () => {
             onClick={() => {
               const savedPage = sessionStorage.getItem("admin_orders_page");
               if (savedPage && parseInt(savedPage) > 1) {
-                navigate(`/react-admin/orders?page=${savedPage}`);
+                navigate(`/orders?page=${savedPage}`);
               } else {
-                navigate("/react-admin/orders");
+                navigate("/orders");
               }
             }}
             className="text-slate-700 text-[0.65rem] font-black uppercase tracking-[0.2em] flex items-center gap-2 hover:text-[#b89000] transition-colors cursor-pointer bg-transparent border-none p-0"

@@ -65,7 +65,7 @@ const Collections = () => {
         </div>
 
         <Link
-          to="/react-admin/products/categories/new"
+          to="/products/categories/new"
           className="group relative overflow-hidden bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] transition-all flex items-center gap-2 hover:shadow-[0_10px_30px_rgba(251,176,59,0.3)] hover:-translate-y-1"
         >
           <span className="relative z-10 flex items-center gap-2"><FaPlus size={10} /> Create Category</span>
@@ -106,7 +106,7 @@ const Collections = () => {
                   collections.map((col) => (
                     <tr
                       key={col.id}
-                      onClick={() => navigate(`/react-admin/products/categories/${col.id}`)}
+                      onClick={() => navigate(`/products/categories/${col.id}`)}
                       className="group transition-all hover:bg-slate-100/50 cursor-pointer"
                     >
                       <td className="p-6">
@@ -137,7 +137,7 @@ const Collections = () => {
                     <td colSpan="4" className="p-20 text-center">
                        <div className="space-y-4">
                           <p className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-300">No categories found</p>
-                          <Link to="/react-admin/products/categories/new" className="text-[#b89000] text-[0.65rem] font-black uppercase tracking-widest hover:underline">Create First Category &rarr;</Link>
+                          <Link to="/products/categories/new" className="text-[#b89000] text-[0.65rem] font-black uppercase tracking-widest hover:underline">Create First Category &rarr;</Link>
                        </div>
                     </td>
                   </tr>

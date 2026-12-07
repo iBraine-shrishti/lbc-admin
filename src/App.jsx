@@ -40,12 +40,7 @@ function App() {
 
         {/* --- PROTECTED ADMIN DASHBOARD ROUTES (PRIVATE) --- */}
         <Route element={<AdminProtectedRoute />}>
-          <Route path="/react-admin" element={<AdminLayout />}>
-            {/* Dashboard Home */}
-            <Route
-              index
-              element={<Navigate to="dashboard" replace />}
-            />
+          <Route element={<AdminLayout />}>
             <Route path="dashboard" element={<Dashboard />} />
             {/* Functionality Pages */}
             <Route path="add-product" element={<AddProduct />} />
@@ -54,7 +49,7 @@ function App() {
             <Route path="products" element={<AllProducts />} />
             <Route path="products/categories" element={<Collections />} />
             <Route path="products/categories/:id" element={<EditCollection />} />
-            <Route path="products/collections" element={<Navigate to="/react-admin/products/categories" replace />} />
+            <Route path="products/collections" element={<Navigate to="/products/categories" replace />} />
             <Route path="products/collections/:id" element={<EditCollection />} />
             <Route path="products/inventory" element={<Inventory />} />
             <Route path="top-selling" element={<TopSellingAdmin />} />

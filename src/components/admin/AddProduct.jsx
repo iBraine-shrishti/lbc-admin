@@ -443,7 +443,7 @@ const AddProduct = () => {
 
       if (response.ok) {
         alert(isEditMode ? "Product Updated Successfully" : "Product Created Successfully");
-        navigate("/react-admin/products");
+        navigate("/products");
       } else {
         try {
           const errData = await response.json();
@@ -478,7 +478,7 @@ const AddProduct = () => {
         <div className="flex items-center gap-6">
           <button
             className="w-12 h-12 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center text-slate-700 transition-all hover:text-slate-900 hover:border-slate-200 active:scale-90"
-            onClick={() => navigate("/react-admin/products")}
+            onClick={() => navigate("/products")}
           >
             <FaArrowLeft />
           </button>
@@ -495,7 +495,7 @@ const AddProduct = () => {
         <div className="flex gap-4">
           <button
             className="px-8 py-4 rounded-xl font-black text-[0.65rem] uppercase tracking-[0.2em] border border-slate-200 text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900"
-            onClick={() => navigate("/react-admin/products")}
+            onClick={() => navigate("/products")}
           >
             Discard
           </button>

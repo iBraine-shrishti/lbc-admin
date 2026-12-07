@@ -117,7 +117,7 @@ const EditCollection = () => {
           }
         }
         alert("Collection Saved Successfully");
-        navigate("/react-admin/products/collections");
+        navigate("/products/collections");
       } else {
         try {
           const errData = await response.json();
@@ -153,7 +153,7 @@ const EditCollection = () => {
 
       if (response.ok) {
         alert("Collection Deleted Successfully");
-        navigate("/react-admin/products/collections");
+        navigate("/products/collections");
       } else {
         alert("Failed to delete collection. Ensure you have the permissions.");
       }
@@ -214,7 +214,7 @@ const EditCollection = () => {
       <div className="flex justify-between items-center bg-white shadow-sm backdrop-blur-3xl border border-slate-200 p-8 rounded-[2rem] sticky top-0 z-50">
         <div className="flex items-center gap-6">
           <Link
-            to="/react-admin/products/collections"
+            to="/products/collections"
             className="w-12 h-12 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center text-slate-700 transition-all hover:text-slate-900 hover:border-slate-200 active:scale-90"
           >
             <FaArrowLeft />

@@ -69,7 +69,7 @@ const Discounts = () => {
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing {coupons.length} Discount Coupons</p>
         </div>
 
-        <Link to="/react-admin/discounts/new" className="group relative overflow-hidden bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] transition-all flex items-center gap-2 hover:shadow-[0_10px_30px_rgba(251,176,59,0.3)] hover:-translate-y-1">
+        <Link to="/discounts/new" className="group relative overflow-hidden bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] transition-all flex items-center gap-2 hover:shadow-[0_10px_30px_rgba(251,176,59,0.3)] hover:-translate-y-1">
           <span className="relative z-10 flex items-center gap-2"><FaPlus size={10} /> Create Discount</span>
           <div className="absolute inset-0 bg-white translate-y-[100%] transition-transform duration-500 group-hover:translate-y-0"></div>
         </Link>
@@ -142,7 +142,7 @@ const Discounts = () => {
                           return (
                             <tr
                               key={c.id}
-                              onClick={() => navigate(`/react-admin/discounts/${c.id}`)}
+                              onClick={() => navigate(`/discounts/${c.id}`)}
                               className="group transition-all hover:bg-slate-100/50 cursor-pointer"
                             >
                               <td className="p-6">

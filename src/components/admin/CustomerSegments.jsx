@@ -88,7 +88,7 @@ const CustomerSegments = () => {
                 {segments.map((seg) => (
                   <tr
                     key={seg.id}
-                    onClick={() => navigate(`/react-admin/customers?segment=${getFilterType(seg.id)}`)}
+                    onClick={() => navigate(`/customers?segment=${getFilterType(seg.id)}`)}
                     className="group transition-all hover:bg-slate-100/50 cursor-pointer"
                   >
                     <td className="p-6">

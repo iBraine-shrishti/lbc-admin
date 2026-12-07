@@ -113,28 +113,28 @@ const Dashboard = () => {
             value: `Rs. ${Number(stats?.summary?.gross_sales || 0).toLocaleString()}`,
             icon: <FaMoneyBillWave className="text-slate-900" size={18} />,
             colorClass: "text-slate-900",
-            link: "/react-admin/orders"
+            link: "/orders"
           },
           {
             label: "Total Orders",
             value: stats?.summary?.orders_count || 0,
             icon: <FaShoppingCart className="text-blue-600" size={18} />,
             colorClass: "text-slate-900",
-            link: "/react-admin/orders"
+            link: "/orders"
           },
           {
             label: "Total Customers",
             value: stats?.summary?.customers_count || 0,
             icon: <FaUsers className="text-emerald-600" size={18} />,
             colorClass: "text-slate-900",
-            link: "/react-admin/customers"
+            link: "/customers"
           },
           {
             label: "Fulfillment Rate",
             value: stats?.summary?.fulfilled_rate || "0%",
             icon: <FaList className="text-purple-600" size={18} />,
             colorClass: "text-slate-900",
-            link: "/react-admin/orders"
+            link: "/orders"
           }
         ].map((kpi, idx) => (
           <div
@@ -160,11 +160,11 @@ const Dashboard = () => {
         <h3 className="text-[0.7rem] font-black text-slate-900 uppercase tracking-[0.3em] mb-5 px-1">Inventory & Content Quick Links</h3>
         <div className="grid grid-cols-5 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2">
           {[
-            { label: "Products", count: stats?.summary?.products_count || 0, link: "/react-admin/products", icon: <FaBoxes className="text-red-500" /> },
-            { label: "Categories", count: stats?.summary?.collections_count || 0, link: "/react-admin/products/categories", icon: <FaList className="text-blue-500" /> },
-            { label: "Discounts", count: stats?.summary?.coupons_count || 0, link: "/react-admin/discount", icon: <FaTags className="text-emerald-500" /> },
-            { label: "Blog Posts", count: stats?.summary?.blogs_count || 0, link: "/react-admin/blog", icon: <FaBlog className="text-amber-500" /> },
-            { label: "FAQs", count: stats?.summary?.faqs_count || 0, link: "/react-admin/faqs", icon: <FaQuestionCircle className="text-violet-500" /> },
+            { label: "Products", count: stats?.summary?.products_count || 0, link: "/products", icon: <FaBoxes className="text-red-500" /> },
+            { label: "Categories", count: stats?.summary?.collections_count || 0, link: "/products/categories", icon: <FaList className="text-blue-500" /> },
+            { label: "Discounts", count: stats?.summary?.coupons_count || 0, link: "/discount", icon: <FaTags className="text-emerald-500" /> },
+            { label: "Blog Posts", count: stats?.summary?.blogs_count || 0, link: "/blog", icon: <FaBlog className="text-amber-500" /> },
+            { label: "FAQs", count: stats?.summary?.faqs_count || 0, link: "/faqs", icon: <FaQuestionCircle className="text-violet-500" /> },
           ].map((item, idx) => (
             <div
               key={idx}

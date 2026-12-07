@@ -58,7 +58,7 @@ const BlogCategories = () => {
           <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">Blog <span className="text-slate-900 font-heading">Categories</span></h2>
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Structuring Blog Content</p>
         </div>
-        <Link to="/react-admin/blog" className="text-slate-700 text-[0.6rem] font-black uppercase tracking-widest hover:text-[#b89000] transition-colors flex items-center gap-2">
+        <Link to="/blog" className="text-slate-700 text-[0.6rem] font-black uppercase tracking-widest hover:text-[#b89000] transition-colors flex items-center gap-2">
            <FaArrowLeft /> Back to Posts
         </Link>
       </div>

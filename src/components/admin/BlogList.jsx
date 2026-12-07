@@ -58,7 +58,7 @@ const BlogList = () => {
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing Website Articles and Updates</p>
         </div>
 
-        <Link to="/react-admin/blog/new" className="group relative overflow-hidden bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] transition-all flex items-center gap-2 hover:shadow-[0_10px_30px_rgba(251,176,59,0.3)] hover:-translate-y-1">
+        <Link to="/blog/new" className="group relative overflow-hidden bg-[#FECD08] text-[#212121] font-bold px-8 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] transition-all flex items-center gap-2 hover:shadow-[0_10px_30px_rgba(251,176,59,0.3)] hover:-translate-y-1">
           <span className="relative z-10 flex items-center gap-2"><FaPlus size={10} /> Add Post</span>
           <div className="absolute inset-0 bg-white translate-y-[100%] transition-transform duration-500 group-hover:translate-y-0"></div>
         </Link>
@@ -124,7 +124,7 @@ const BlogList = () => {
                             <td className="p-6 text-right">
                               <div className="flex justify-end gap-2">
                                 <Link
-                                  to={`/react-admin/blog/edit/${post.id}`}
+                                  to={`/blog/edit/${post.id}`}
                                   className="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center transition-all hover:bg-[#FECD08] hover:text-white active:scale-90"
                                 >
                                   <FaEdit size={14} />

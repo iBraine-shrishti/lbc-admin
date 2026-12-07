@@ -397,7 +397,7 @@ const CreateOrder = () => {
       if (res.ok) {
         const createdOrder = await res.json();
         alert(`Custom Order #${createdOrder.id} Created Successfully!`);
-        navigate("/react-admin/orders");
+        navigate("/orders");
       } else {
         const data = await res.json();
         setErrorMsg(data.error || "Failed to create custom order. Check form inputs.");
@@ -416,7 +416,7 @@ const CreateOrder = () => {
       <div className="flex justify-between items-center gap-6 flex-wrap">
         <div>
           <Link
-            to="/react-admin/orders"
+            to="/orders"
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-[#b89000] transition-colors mb-3"
           >
             <FaArrowLeft size={10} /> Back to Orders
@@ -438,7 +438,7 @@ const CreateOrder = () => {
         <div className="flex gap-3">
           <button
             type="button"
-            onClick={() => navigate("/react-admin/orders")}
+            onClick={() => navigate("/orders")}
             className="bg-slate-100 text-slate-700 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-slate-200 transition-all"
           >
             Cancel

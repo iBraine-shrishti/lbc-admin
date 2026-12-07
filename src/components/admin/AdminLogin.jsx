@@ -50,7 +50,7 @@ const AdminLogin = () => {
           })
         );
         setLoading(false);
-        navigate("/react-admin/dashboard");
+        navigate("/dashboard");
       }, 400);
       return;
     }
@@ -68,7 +68,7 @@ const AdminLogin = () => {
         if (response.ok && data.token) {
           localStorage.setItem("lbc_admin_token", data.token);
           localStorage.setItem("orm_admin_token", data.token);
-          navigate("/react-admin/dashboard");
+          navigate("/dashboard");
           return;
         }
       }

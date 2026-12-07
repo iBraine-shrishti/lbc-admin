@@ -269,7 +269,7 @@ const CreateDiscount = () => {
 
       if (res.ok) {
         alert(isEditMode ? "Discount Code Updated Successfully!" : "Discount Code Created Successfully!");
-        navigate("/react-admin/discount");
+        navigate("/discount");
       } else {
         const errData = await res.json().catch(() => ({}));
         alert(`Validation Error: ${JSON.stringify(errData)}`);
@@ -290,7 +290,7 @@ const CreateDiscount = () => {
         method: "DELETE",
         headers: { Authorization: `Token ${token}` },
       });
-      navigate("/react-admin/discount");
+      navigate("/discount");
     } catch (e) {
       console.error(e);
       alert("Failed to delete discount.");
@@ -304,7 +304,7 @@ const CreateDiscount = () => {
         <div className="flex items-center gap-6">
           <button
             type="button"
-            onClick={() => navigate("/react-admin/discount")}
+            onClick={() => navigate("/discount")}
             className="w-12 h-12 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center text-slate-700 transition-all hover:text-slate-900 hover:border-slate-300 active:scale-90"
           >
             <FaArrowLeft />

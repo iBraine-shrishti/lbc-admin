@@ -102,7 +102,7 @@ const EditBlog = () => {
         body: data,
       });
       alert("Blog Post Saved Successfully");
-      navigate("/react-admin/blog");
+      navigate("/blog");
     } catch (err) {
       alert("Error Saving Blog Post");
     } finally {
@@ -126,7 +126,7 @@ const EditBlog = () => {
       <div className="flex justify-between items-center bg-white shadow-sm backdrop-blur-3xl border border-slate-200 p-8 rounded-[2rem] sticky top-0 z-50">
         <div className="flex items-center gap-6">
           <Link
-            to="/react-admin/blog"
+            to="/blog"
             className="w-12 h-12 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center text-slate-700 transition-all hover:text-slate-900 hover:border-slate-200 active:scale-90"
           >
             <FaArrowLeft />
@@ -144,7 +144,7 @@ const EditBlog = () => {
         <div className="flex gap-4">
           <button
             className="px-8 py-4 rounded-xl font-black text-[0.65rem] uppercase tracking-[0.2em] border border-slate-200 text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900"
-            onClick={() => navigate("/react-admin/blog")}
+            onClick={() => navigate("/blog")}
           >
             Discard
           </button>
