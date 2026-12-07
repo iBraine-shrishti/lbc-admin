@@ -106,6 +106,20 @@ const AddProduct = () => {
   const [bundleSearch, setBundleSearch] = useState("");
   const [inTheBoxText, setInTheBoxText] = useState("");
 
+  // 4 Quick Highlight Tech Chips (below product image)
+  const [techChips, setTechChips] = useState(() =>
+    Array.from({ length: 4 }, () => ({ title: "", subtitle: "" }))
+  );
+
+  // Warranty Disclaimer Toggle + 4 Tab Visibility Toggles
+  const [showWarrantyDisclaimer, setShowWarrantyDisclaimer] = useState(true);
+  const [tabVisibility, setTabVisibility] = useState({
+    features: true,
+    specs: true,
+    inTheBox: true,
+    reviews: true,
+  });
+
   useEffect(() => {
     if (imagePickerVariantIndex !== null) {
       document.body.style.overflow = "hidden";
@@ -217,6 +231,25 @@ const AddProduct = () => {
           }
           if (Array.isArray(data.in_the_box)) {
             setInTheBoxText(data.in_the_box.join("\n"));
+          }
+          if (Array.isArray(data.tech_chips) && data.tech_chips.length > 0) {
+            setTechChips(
+              Array.from({ length: 4 }, (_, i) => ({
+                title: data.tech_chips[i]?.title || "",
+                subtitle: data.tech_chips[i]?.subtitle || "",
+              }))
+            );
+          }
+          if (typeof data.show_warranty_disclaimer === "boolean") {
+            setShowWarrantyDisclaimer(data.show_warranty_disclaimer);
+          }
+          if (data.tab_visibility && typeof data.tab_visibility === "object") {
+            setTabVisibility({
+              features: data.tab_visibility.features !== false,
+              specs: data.tab_visibility.specs !== false,
+              inTheBox: data.tab_visibility.inTheBox !== false,
+              reviews: data.tab_visibility.reviews !== false,
+            });
           }
 
           if (data.image) {
@@ -437,9 +470,13 @@ const AddProduct = () => {
 
     const cleanFeatures = features.filter((f) => f.title.trim() || f.desc.trim());
     data.append("features", JSON.stringify(cleanFeatures));
+    const cleanChips = techChips.filter((c) => c.title.trim() || c.subtitle.trim());
+    data.append("tech_chips", JSON.stringify(cleanChips));
     data.append("bundles", JSON.stringify(bundles));
     const boxItems = inTheBoxText.split("\n").map((s) => s.trim()).filter(Boolean);
     data.append("in_the_box", JSON.stringify(boxItems));
+    data.append("show_warranty_disclaimer", showWarrantyDisclaimer ? "true" : "false");
+    data.append("tab_visibility", JSON.stringify(tabVisibility));
 
     // Attach structured color variants data & individual variant photos
     if (variants.length > 0) {
@@ -583,15 +620,14 @@ const AddProduct = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Short Summary / Tagline</label>
-                <ReactQuill
-                  theme="snow"
-                  value={formData.description}
-                  onChange={(content) => setFormData((prev) => ({ ...prev, description: content }))}
-                  modules={quillModules}
-                  formats={quillFormats}
-                  placeholder="Short product tagline or summary..."
-                  className="bg-white rounded-xl text-slate-900"
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Short Summary / Tagline (Under Product Title)</label>
+                <input
+                  type="text"
+                  name="description"
+                  value={formData.description.replace(/<[^>]+>/g, "")}
+                  onChange={handleChange}
+                  placeholder='e.g. Ultrabright 6" Display • Adventurous Routing™ • IPX7 Weatherproof'
+                  className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all"
                 />
               </div>
 
@@ -617,7 +653,20 @@ const AddProduct = () => {
                 <FaInfoCircle className="text-[#b89000]" />
                 <h3 className="text-[0.8rem] font-black text-slate-900 uppercase tracking-[0.2em]">Features (6 Main Feature Cards)</h3>
               </div>
-              <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-wider">Shown on Product Page</span>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <span className="text-[0.6rem] font-black text-slate-500 uppercase tracking-wider">
+                  {tabVisibility.features ? "Tab Shown" : "Tab Hidden"}
+                </span>
+                <div className="relative inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={tabVisibility.features}
+                    onChange={(e) => setTabVisibility((p) => ({ ...p, features: e.target.checked }))}
+                    className="sr-only peer"
+                  />
+                  <div className="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FECD08]"></div>
+                </div>
+              </label>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {features.map((feat, idx) => (
@@ -646,6 +695,46 @@ const AddProduct = () => {
                     }}
                     placeholder="Feature description..."
                     className="w-full bg-white border border-slate-200 px-3.5 py-2 rounded-xl text-slate-800 text-xs outline-none focus:border-[#FECD08]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4 QUICK HIGHLIGHT CHIPS (BELOW PRODUCT IMAGE) */}
+          <div className="bg-white shadow-sm backdrop-blur-xl border border-slate-200 p-8 rounded-[2rem] space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div className="flex items-center gap-4">
+                <FaTag className="text-[#b89000]" />
+                <h3 className="text-[0.8rem] font-black text-slate-900 uppercase tracking-[0.2em]">4 Quick Highlight Badges (Below Image)</h3>
+              </div>
+              <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-wider">e.g. 6.0" HD / Sunlight Screen</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {techChips.map((chip, idx) => (
+                <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+                  <div className="text-[0.55rem] font-black text-slate-500 uppercase tracking-widest">Badge 0{idx + 1}</div>
+                  <input
+                    type="text"
+                    value={chip.title}
+                    onChange={(e) => {
+                      const next = [...techChips];
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setTechChips(next);
+                    }}
+                    placeholder={['6.0" HD', 'IPX7', 'ROUTING™', 'MIL-STD'][idx]}
+                    className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-slate-900 text-xs font-black outline-none focus:border-[#FECD08]"
+                  />
+                  <input
+                    type="text"
+                    value={chip.subtitle}
+                    onChange={(e) => {
+                      const next = [...techChips];
+                      next[idx] = { ...next[idx], subtitle: e.target.value };
+                      setTechChips(next);
+                    }}
+                    placeholder={['Sunlight Screen', '100% Waterproof', 'Curvy Roads', 'Vibration Proof'][idx]}
+                    className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-slate-700 text-[0.7rem] font-semibold outline-none focus:border-[#FECD08]"
                   />
                 </div>
               ))}
@@ -1248,6 +1337,49 @@ const AddProduct = () => {
                   <input type="checkbox" name="is_sale" checked={formData.is_sale} onChange={handleChange} className="sr-only peer" />
                   <div className="w-11 h-6 bg-slate-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white/20 after:border-slate-200 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FECD08] peer-checked:after:bg-black"></div>
                 </label>
+              </div>
+
+              {/* WARRANTY DISCLAIMER TOGGLE */}
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="flex flex-col">
+                   <span className="text-[0.65rem] font-black text-slate-900 uppercase tracking-widest">Warranty Disclaimer</span>
+                   <span className="text-[0.5rem] font-bold text-slate-500 uppercase tracking-[0.2em]">Show / Hide on Product Page</span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showWarrantyDisclaimer}
+                    onChange={(e) => setShowWarrantyDisclaimer(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FECD08]"></div>
+                </label>
+              </div>
+
+              {/* 4 TAB VISIBILITY SWITCH TOGGLES */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <div className="text-[0.6rem] font-black text-slate-900 uppercase tracking-widest">
+                  Product Page Tabs (Show / Hide)
+                </div>
+                {[
+                  { key: "features", label: "Key Features" },
+                  { key: "specs", label: "Tech Specifications" },
+                  { key: "inTheBox", label: "What's In The Box" },
+                  { key: "reviews", label: "Rider Reviews" },
+                ].map((t) => (
+                  <div key={t.key} className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-700">{t.label}</span>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={tabVisibility[t.key]}
+                        onChange={(e) => setTabVisibility((p) => ({ ...p, [t.key]: e.target.checked }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FECD08]"></div>
+                    </label>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
