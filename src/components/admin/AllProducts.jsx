@@ -200,10 +200,7 @@ const AllProducts = () => {
                                 if (!hasVariants) {
                                   if (product.stock_quantity === null || product.stock_quantity === undefined) {
                                     return (
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
-                                        <span className="text-[0.65rem] font-bold text-slate-400">—</span>
-                                      </div>
+                                      <span className="text-[0.75rem] font-bold text-slate-400">-</span>
                                     );
                                   }
                                   if (Number(product.stock_quantity) <= 0) {
@@ -230,10 +227,7 @@ const AllProducts = () => {
 
                                 if (trackedVars.length === 0) {
                                   return (
-                                    <div className="flex items-center gap-3">
-                                      <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
-                                      <span className="text-[0.65rem] font-bold text-slate-400">—</span>
-                                    </div>
+                                    <span className="text-[0.75rem] font-bold text-slate-400">-</span>
                                   );
                                 }
 
