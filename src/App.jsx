@@ -23,6 +23,7 @@ import BlogList from "./components/admin/BlogList";
 import EditBlog from "./components/admin/EditBlog";
 import BlogCategories from "./components/admin/BlogCategories";
 import FAQs from "./components/admin/FAQs";
+import Reviews from "./components/admin/Reviews";
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
 import ToastContainer from "./components/admin/ToastContainer";
 
@@ -65,6 +66,7 @@ function App() {
             <Route path="discounts/new" element={<CreateDiscount />} />
             <Route path="discounts/:id" element={<CreateDiscount />} />
             <Route path="faqs" element={<FAQs />} />
+            <Route path="reviews" element={<Reviews />} />
             <Route path="blog" element={<BlogList />} />
             <Route path="blog/categories" element={<BlogCategories />} />
             <Route path="blog/new" element={<EditBlog />} />

@@ -12,6 +12,7 @@ import {
   FaChartLine,
   FaUserShield,
   FaQuestionCircle,
+  FaStar,
   FaFire,
   FaBars,
   FaChevronLeft,
@@ -413,6 +414,28 @@ const AdminSidebar = ({
             }`}
           />
           {(!isCollapsed || isMobileOpen) && <span>FAQs</span>}
+        </Link>
+
+        {/* REVIEWS */}
+        <Link
+          to="/reviews"
+          title="Reviews"
+          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
+            isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
+          } ${
+            isActive("/reviews")
+              ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
+              : "text-slate-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <FaStar
+            className={`text-base shrink-0 ${
+              isActive("/reviews")
+                ? "text-[#212121]"
+                : "text-slate-400 group-hover:text-[#FECD08]"
+            }`}
+          />
+          {(!isCollapsed || isMobileOpen) && <span>Reviews</span>}
         </Link>
 
         {/* BLOG GROUP */}

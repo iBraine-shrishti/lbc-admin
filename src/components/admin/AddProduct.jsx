@@ -154,10 +154,26 @@ const AddProduct = () => {
   const [reviews, setReviews] = useState([]);
 
   const loadReviews = (prodId) => {
-    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/reviews/?product=${prodId}`)
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/reviews/?product=${prodId}&include_all=true`)
       .then((res) => res.json())
-      .then((data) => setReviews(data))
+      .then((data) => setReviews(Array.isArray(data) ? data : []))
       .catch((err) => console.error("Error loading reviews:", err));
+  };
+
+  const handleReviewStatus = async (reviewId, status) => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/reviews/${reviewId}/`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Token ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) loadReviews(productId);
+    } catch (err) {
+      console.error("Error updating review status:", err);
+    }
   };
 
   useEffect(() => {
@@ -1437,11 +1453,20 @@ const AddProduct = () => {
                   <div key={review.id} className="p-5 bg-slate-50 rounded-2xl border border-slate-200/60 flex justify-between items-start gap-3 hover:border-slate-300 transition-all">
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[0.65rem] font-black text-slate-800 uppercase tracking-wider truncate max-w-[100px]">{review.name}</span>
+                        <span className="text-[0.65rem] font-black text-slate-800 uppercase tracking-wider truncate max-w-[120px]">{review.author || review.name}</span>
                         <span className="text-[0.5rem] font-bold text-slate-400">({new Date(review.created_at).toLocaleDateString()})</span>
                         <div className="flex text-amber-500 text-[10px]">
                           {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
                         </div>
+                        <span className={`px-2 py-0.5 rounded-full text-[0.55rem] font-black uppercase ${
+                          review.status === "approved"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : review.status === "rejected"
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-amber-100 text-amber-700"
+                        }`}>
+                          {review.status || "pending"}
+                        </span>
                       </div>
                       <p className="text-[0.7rem] text-slate-600 font-medium tracking-wide break-words leading-relaxed">{review.comment}</p>
                       
@@ -1461,13 +1486,33 @@ const AddProduct = () => {
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteReview(review.id)}
-                      className="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 border border-red-500/20 active:scale-95"
-                    >
-                      <FaTrash size={10} />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {review.status !== "approved" && (
+                        <button
+                          type="button"
+                          onClick={() => handleReviewStatus(review.id, "approved")}
+                          className="bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 hover:text-white px-2.5 py-1.5 rounded-xl text-[0.55rem] font-black uppercase transition-all cursor-pointer"
+                        >
+                          Approve
+                        </button>
+                      )}
+                      {review.status !== "rejected" && (
+                        <button
+                          type="button"
+                          onClick={() => handleReviewStatus(review.id, "rejected")}
+                          className="bg-amber-500/15 hover:bg-amber-500 text-amber-700 hover:text-white px-2.5 py-1.5 rounded-xl text-[0.55rem] font-black uppercase transition-all cursor-pointer"
+                        >
+                          Reject
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteReview(review.id)}
+                        className="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 border border-red-500/20 active:scale-95"
+                      >
+                        <FaTrash size={10} />
+                      </button>
+                    </div>
                   </div>
                 ))}
 
