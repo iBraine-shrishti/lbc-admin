@@ -13,6 +13,7 @@ const AllProducts = () => {
   const [selectedSaleStatus, setSelectedSaleStatus] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [openStockId, setOpenStockId] = useState(null);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -194,56 +195,130 @@ const AllProducts = () => {
                               <span className="px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[0.6rem] font-black text-slate-500 uppercase tracking-widest">{product.category}</span>
                             </td>
                             <td className="p-6 overflow-visible">
-                              {Array.isArray(product.variants) && product.variants.length > 0 ? (
-                                <div className="relative inline-block group/stock">
-                                  <button
-                                    type="button"
-                                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[0.65rem] font-black uppercase tracking-wider hover:bg-amber-100 transition-colors cursor-default"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    <span>View Stock</span>
-                                  </button>
-                                  <div className={`hidden group-hover/stock:block absolute left-0 ${rowIdx < 2 ? "top-full mt-2" : "bottom-full mb-2"} z-50 w-64 rounded-xl bg-slate-900 text-white p-3 shadow-2xl border border-slate-700 pointer-events-none`}>
-                                    <div className="text-[0.6rem] font-black uppercase tracking-widest text-amber-400 mb-2 pb-1.5 border-b border-slate-700">
-                                      Variant Stock ({product.variants.length})
+                              {(() => {
+                                const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
+                                if (!hasVariants) {
+                                  if (product.stock_quantity === null || product.stock_quantity === undefined) {
+                                    return (
+                                      <div className="flex items-center gap-3">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
+                                        <span className="text-[0.65rem] font-bold text-slate-400">—</span>
+                                      </div>
+                                    );
+                                  }
+                                  if (Number(product.stock_quantity) <= 0) {
+                                    return (
+                                      <div className="flex items-center gap-2" title="Out of stock">
+                                        <span className="font-black text-base text-rose-500 leading-none">-</span>
+                                      </div>
+                                    );
+                                  }
+                                  return (
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                                      <span className="text-[0.65rem] font-bold text-slate-500">
+                                        {product.stock_quantity} in stock
+                                      </span>
                                     </div>
-                                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
-                                      {product.variants.map((v, idx) => {
-                                        const hasQty = v.stock_quantity !== null && v.stock_quantity !== undefined;
-                                        const qty = v.stock_quantity;
-                                        return (
-                                          <div key={v.id || idx} className="flex items-center justify-between gap-2 text-[0.7rem]">
-                                            <span className="text-slate-200 truncate">{v.color || `Variant ${idx + 1}`}</span>
-                                            <span className={`font-black shrink-0 px-1.5 py-0.5 rounded ${
-                                              !hasQty
-                                                ? "bg-slate-700 text-slate-300"
-                                                : qty > 0
-                                                ? "bg-emerald-500/20 text-emerald-300"
-                                                : "bg-rose-500/20 text-rose-300"
-                                            }`}>
-                                              {hasQty ? qty : "—"}
-                                            </span>
-                                          </div>
-                                        );
-                                      })}
+                                  );
+                                }
+
+                                const trackedVars = product.variants.filter(
+                                  (v) => v.stock_quantity !== null && v.stock_quantity !== undefined
+                                );
+                                const inStockVars = trackedVars.filter((v) => Number(v.stock_quantity) > 0);
+
+                                if (trackedVars.length === 0) {
+                                  return (
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
+                                      <span className="text-[0.65rem] font-bold text-slate-400">—</span>
+                                    </div>
+                                  );
+                                }
+
+                                if (inStockVars.length === 0) {
+                                  return (
+                                    <div className="flex items-center gap-2" title="Out of stock">
+                                      <span className="font-black text-base text-rose-500 leading-none">-</span>
+                                    </div>
+                                  );
+                                }
+
+                                const isSingleInStock = inStockVars.length === 1;
+                                const isClickOpen = openStockId === product.id;
+
+                                return (
+                                  <div className="relative inline-block group/stock">
+                                    {isSingleInStock ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => setOpenStockId(isClickOpen ? null : product.id)}
+                                        className="inline-flex items-center gap-2.5 cursor-pointer group-hover/stock:text-amber-700"
+                                        title="Click to view all variants"
+                                      >
+                                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                                        <span className="text-[0.7rem] font-bold text-slate-700 underline decoration-dotted underline-offset-4">
+                                          {inStockVars[0].stock_quantity} in stock
+                                        </span>
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[0.65rem] font-black uppercase tracking-wider hover:bg-amber-100 transition-colors cursor-default"
+                                      >
+                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        <span>View Stock</span>
+                                      </button>
+                                    )}
+                                    <div
+                                      className={`${
+                                        isSingleInStock
+                                          ? isClickOpen
+                                            ? "block"
+                                            : "hidden"
+                                          : "hidden group-hover/stock:block"
+                                      } absolute left-0 ${rowIdx < 2 ? "top-full mt-2" : "bottom-full mb-2"} z-50 w-64 rounded-xl bg-slate-900 text-white p-3 shadow-2xl border border-slate-700`}
+                                    >
+                                      <div className="text-[0.6rem] font-black uppercase tracking-widest text-amber-400 mb-2 pb-1.5 border-b border-slate-700 flex items-center justify-between">
+                                        <span>Variant Stock ({product.variants.length})</span>
+                                        {isSingleInStock && (
+                                          <button
+                                            type="button"
+                                            onClick={() => setOpenStockId(null)}
+                                            className="text-slate-400 hover:text-white text-[0.65rem]"
+                                          >
+                                            ✕
+                                          </button>
+                                        )}
+                                      </div>
+                                      <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                                        {product.variants.map((v, idx) => {
+                                          const hasQty = v.stock_quantity !== null && v.stock_quantity !== undefined;
+                                          const qty = Number(v.stock_quantity);
+                                          const label = !hasQty ? "—" : qty > 0 ? qty : "-";
+                                          return (
+                                            <div key={v.id || idx} className="flex items-center justify-between gap-2 text-[0.7rem]">
+                                              <span className="text-slate-200 truncate">{v.color || `Variant ${idx + 1}`}</span>
+                                              <span
+                                                className={`font-black shrink-0 px-1.5 py-0.5 rounded ${
+                                                  !hasQty
+                                                    ? "bg-slate-700 text-slate-300"
+                                                    : qty > 0
+                                                    ? "bg-emerald-500/20 text-emerald-300"
+                                                    : "bg-rose-500/20 text-rose-400"
+                                                }`}
+                                              >
+                                                {label}
+                                              </span>
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              ) : product.stock_quantity === null || product.stock_quantity === undefined ? (
-                                <div className="flex items-center gap-3">
-                                   <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
-                                   <span className="text-[0.65rem] font-bold text-slate-400">
-                                     —
-                                   </span>
-                                </div>
-                              ) : (
-                                <div className="flex items-center gap-3">
-                                   <div className={`w-1.5 h-1.5 rounded-full ${product.stock_quantity > 0 ? "bg-green-500" : "bg-red-500"} animate-pulse`}></div>
-                                   <span className={`text-[0.65rem] font-bold ${product.stock_quantity > 0 ? "text-slate-500" : "text-red-500/60 uppercase tracking-widest"}`}>
-                                     {product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : "Out of stock"}
-                                   </span>
-                                </div>
-                              )}
+                                );
+                              })()}
                             </td>
                             <td className="p-6">
                               <span className="font-black text-slate-900 text-[0.8rem] tracking-tighter">Rs. {Number(product.price).toLocaleString()}</span>
