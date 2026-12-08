@@ -32,23 +32,23 @@ const Collections = () => {
   }, []);
 
   const getImageUrl = (collection) => {
-    if (collection.image) {
-      const pathStr = collection.image.toString().trim();
+    const resolvePath = (raw) => {
+      if (!raw) return null;
+      const pathStr = raw.toString().trim();
+      if (pathStr.startsWith("data:")) return pathStr;
       if (pathStr.includes("http://") || pathStr.includes("https://") || pathStr.includes("http//") || pathStr.includes("https//")) {
         let clean = pathStr.startsWith("/") ? pathStr.slice(1) : pathStr;
         return clean.replace("https//", "https://").replace("http//", "http://");
       }
-      return `${import.meta.env.VITE_API_URL || "http://localhost:8000"}${pathStr.startsWith("/") ? pathStr : "/" + pathStr}`;
-    }
-    if (collection.first_product_image) {
-      const firstPath = collection.first_product_image.toString().trim();
-      if (firstPath.includes("http://") || firstPath.includes("https://") || firstPath.includes("http//") || firstPath.includes("https//")) {
-        let clean = firstPath.startsWith("/") ? firstPath.slice(1) : firstPath;
-        return clean.replace("https//", "https://").replace("http//", "http://");
+      const cleanPath = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
+      if (cleanPath.startsWith("/images/")) {
+        const storefrontBase = import.meta.env.VITE_STOREFRONT_URL || "https://lbcmoto.vercel.app";
+        return `${storefrontBase}${cleanPath}`;
       }
-      return `${import.meta.env.VITE_API_URL || "http://localhost:8000"}${firstPath.startsWith("/") ? firstPath : "/" + firstPath}`;
-    }
-    return null;
+      return `${import.meta.env.VITE_API_URL || "http://localhost:8000"}${cleanPath}`;
+    };
+
+    return resolvePath(collection.image) || resolvePath(collection.first_product_image) || null;
   };
 
   return (
