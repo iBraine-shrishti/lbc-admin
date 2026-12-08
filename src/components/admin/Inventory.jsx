@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaSearch, FaSave, FaCubes, FaExclamationTriangle, FaChevronLeft, FaChevronRight, FaAngleDoubleLeft, FaAngleDoubleRight, FaFileExcel } from "react-icons/fa";
 import { exportInventoryToExcel } from "../../utils/exportInventoryExcel";
+import { resolveAdminImageUrl } from "../../utils/media";
 
 const Inventory = () => {
   const [products, setProducts] = useState([]);
@@ -25,17 +26,7 @@ const Inventory = () => {
       .catch((err) => console.error(err));
   }, []);
 
-  const getImageUrl = (imagePath) => {
-    if (!imagePath) return "/image/placeholder.png";
-    const pathStr = imagePath.toString().trim();
-    if (pathStr.includes("http://") || pathStr.includes("https://") || pathStr.includes("http//") || pathStr.includes("https//")) {
-      let clean = pathStr.startsWith("/") ? pathStr.slice(1) : pathStr;
-      return clean.replace("https//", "https://").replace("http//", "http://");
-    }
-    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
-    const cleanPath = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
-    return `${apiBase}${cleanPath}`;
-  };
+  const getImageUrl = (imagePath) => resolveAdminImageUrl(imagePath);
 
   const handleStockChange = (id, value) => {
     const newValue = parseInt(value) || 0;
@@ -199,15 +190,18 @@ const Inventory = () => {
                                 <div className="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:border-orm-gold/50 transition-all">
                                    <input
                                     type="number"
+                                    placeholder="—"
                                     className="w-[100px] bg-transparent p-3 text-center font-black text-[0.9rem] text-slate-900 outline-none"
-                                    value={stock}
+                                    value={stock ?? ""}
                                     onChange={(e) => handleStockChange(p.id, e.target.value)}
                                   />
                                 </div>
                               </td>
                               <td className="p-6 text-center">
                                 <div className="flex flex-col items-center gap-1">
-                                   <span className={`text-[0.7rem] font-black ${stock > 0 ? "text-[#b89000]" : "text-red-500"} tracking-tight`}>{stock} Items</span>
+                                   <span className={`text-[0.7rem] font-black ${stock === null || stock === undefined ? "text-slate-400" : stock > 0 ? "text-[#b89000]" : "text-red-500"} tracking-tight`}>
+                                     {stock === null || stock === undefined ? "—" : `${stock} Items`}
+                                   </span>
                                    {stock === 0 && <FaExclamationTriangle className="text-red-500 text-[0.6rem] animate-pulse" />}
                                 </div>
                               </td>

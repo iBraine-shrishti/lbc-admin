@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { resolveAdminImageUrl } from "../../utils/media";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   FaArrowLeft,
@@ -671,16 +672,7 @@ const OrderDetails = () => {
     });
   };
 
-  const getImageUrl = (imagePath) => {
-    if (!imagePath) return "/image/placeholder.png";
-    const pathStr = imagePath.toString().trim();
-    if (pathStr.includes("http://") || pathStr.includes("https://") || pathStr.includes("http//") || pathStr.includes("https//")) {
-      let clean = pathStr.startsWith("/") ? pathStr.slice(1) : pathStr;
-      return clean.replace("https//", "https://").replace("http//", "http://");
-    }
-    const cleanPath = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
-    return `${BASE_URL}${cleanPath}`;
-  };
+  const getImageUrl = (imagePath) => resolveAdminImageUrl(imagePath);
 
   if (loading) {
     return (

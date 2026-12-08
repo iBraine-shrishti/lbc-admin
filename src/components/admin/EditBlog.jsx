@@ -4,17 +4,9 @@ import { FaArrowLeft, FaSave, FaImage, FaPlus, FaPenNib, FaGlobe, FaEye } from "
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 
-const cleanImageUrl = (path) => {
-  if (!path) return "";
-  const pathStr = path.toString().trim();
-  if (pathStr.includes("http://") || pathStr.includes("https://") || pathStr.includes("http//") || pathStr.includes("https//")) {
-    let clean = pathStr.startsWith("/") ? pathStr.slice(1) : pathStr;
-    return clean.replace("https//", "https://").replace("http//", "http://");
-  }
-  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
-  const cleanPath = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
-  return `${apiBase}${cleanPath}`;
-};
+import { resolveAdminImageUrl } from "../../utils/media";
+
+const cleanImageUrl = (path) => resolveAdminImageUrl(path, "");
 
 const EditBlog = () => {
   const { id } = useParams();

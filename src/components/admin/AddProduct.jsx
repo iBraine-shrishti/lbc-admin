@@ -21,17 +21,9 @@ import {
   FaCamera,
 } from "react-icons/fa";
 
-const cleanImageUrl = (path) => {
-  if (!path) return "";
-  const pathStr = path.toString().trim();
-  if (pathStr.includes("http://") || pathStr.includes("https://") || pathStr.includes("http//") || pathStr.includes("https//")) {
-    let clean = pathStr.startsWith("/") ? pathStr.slice(1) : pathStr;
-    return clean.replace("https//", "https://").replace("http//", "http://");
-  }
-  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
-  const cleanPath = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
-  return `${apiBase}${cleanPath}`;
-};
+import { resolveAdminImageUrl } from "../../utils/media";
+
+const cleanImageUrl = (path) => resolveAdminImageUrl(path, "");
 
 const quillModules = {
   toolbar: [
