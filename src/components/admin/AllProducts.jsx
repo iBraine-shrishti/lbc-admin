@@ -209,18 +209,32 @@ const AllProducts = () => {
                                     </div>
                                     <div className="space-y-1.5 max-h-48 overflow-y-auto">
                                       {product.variants.map((v, idx) => {
-                                        const qty = v.stock_quantity ?? 0;
+                                        const hasQty = v.stock_quantity !== null && v.stock_quantity !== undefined;
+                                        const qty = v.stock_quantity;
                                         return (
                                           <div key={v.id || idx} className="flex items-center justify-between gap-2 text-[0.7rem]">
                                             <span className="text-slate-200 truncate">{v.color || `Variant ${idx + 1}`}</span>
-                                            <span className={`font-black shrink-0 px-1.5 py-0.5 rounded ${qty > 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}`}>
-                                              {qty}
+                                            <span className={`font-black shrink-0 px-1.5 py-0.5 rounded ${
+                                              !hasQty
+                                                ? "bg-slate-700 text-slate-300"
+                                                : qty > 0
+                                                ? "bg-emerald-500/20 text-emerald-300"
+                                                : "bg-rose-500/20 text-rose-300"
+                                            }`}>
+                                              {hasQty ? qty : "—"}
                                             </span>
                                           </div>
                                         );
                                       })}
                                     </div>
                                   </div>
+                                </div>
+                              ) : product.stock_quantity === null || product.stock_quantity === undefined ? (
+                                <div className="flex items-center gap-3">
+                                   <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
+                                   <span className="text-[0.65rem] font-bold text-slate-400">
+                                     —
+                                   </span>
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-3">
