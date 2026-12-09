@@ -1,17 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Rajdhani:wght@500;600;700;800&family=Sora:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-[#f8fafc] text-slate-900;
-    font-family: 'Sora', sans-serif;
+  html,
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  input,
+  button,
+  select,
+  textarea,
+  .font-heading,
+  .font-sans {
+    font-family: 'Inter', 'Inter Placeholder', sans-serif !important;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Rajdhani', sans-serif;
+  body {
+    @apply bg-[#f8fafc] text-slate-900;
   }
 
   /* Redefining extremely small Tailwind custom classes to readable sizes */
