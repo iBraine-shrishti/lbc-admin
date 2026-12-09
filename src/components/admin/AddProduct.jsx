@@ -454,27 +454,54 @@ const AddProduct = () => {
     e.preventDefault();
     const errs = {};
     const missingList = [];
+    const stripHtml = (html) => String(html || "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+
     if (!formData.title || !formData.title.trim()) {
       errs.title = "Product Title is required";
       missingList.push("Product Title");
+    }
+    if (!formData.description || !formData.description.trim()) {
+      errs.description = "Short Summary / Tagline is required";
+      missingList.push("Short Summary");
+    }
+    if (!stripHtml(formData.long_description)) {
+      errs.long_description = "Big Description is required";
+      missingList.push("Big Description");
+    }
+    if (!mainImage && !mainPreview) {
+      errs.image = "Main Product Image is required";
+      missingList.push("Main Image");
+    }
+    if (!formData.model_number || !formData.model_number.trim()) {
+      errs.model_number = "SKU / Model Number is required";
+      missingList.push("SKU / Model Number");
+    }
+    if (!formData.category || !formData.category.trim()) {
+      errs.category = "Select at least one Category from the list";
+      missingList.push("Category");
     }
     const numPrice = Number(formData.price);
     if (!Number.isFinite(numPrice) || numPrice <= 0) {
       errs.price = "Selling Price must be greater than ₹0";
       missingList.push("Selling Price (> ₹0)");
     }
-    if (!formData.category || !formData.category.trim()) {
-      errs.category = "Select at least one Category from the list";
-      missingList.push("Category");
-    }
+
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       setFormBanner(`Cannot save product — missing required fields: ${missingList.join(", ")}.`);
-      const firstKey = errs.title ? "title" : errs.price ? "price" : "category";
-      const targetEl = document.querySelector(`[name="${firstKey}"]`);
+      const order = ["title", "description", "long_description", "image", "model_number", "category", "price"];
+      const firstKey = order.find((k) => errs[k]);
+      const targetEl =
+        firstKey === "image"
+          ? document.getElementById("field-main-image")
+          : firstKey === "long_description"
+          ? document.getElementById("field-long-description")
+          : document.querySelector(`[name="${firstKey}"]`);
       if (targetEl) {
         targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        if (firstKey !== "category") targetEl.focus();
+        if (firstKey !== "category" && firstKey !== "image" && firstKey !== "long_description") {
+          targetEl.focus();
+        }
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -669,28 +696,48 @@ const AddProduct = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Short Summary / Tagline (Under Product Title)</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Short Summary / Tagline (Under Product Title) <span className="text-rose-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="description"
                   value={formData.description.replace(/<[^>]+>/g, "")}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    handleChange(e);
+                    if (fieldErrors.description) setFieldErrors((p) => ({ ...p, description: "" }));
+                  }}
                   placeholder='e.g. Ultrabright 6" Display • Adventurous Routing™ • IPX7 Weatherproof'
-                  className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all"
+                  className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all ${
+                    fieldErrors.description ? "border-rose-500 animate-error-blink" : "border-slate-200"
+                  }`}
                 />
+                {fieldErrors.description && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.description}</p>
+                )}
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Big Description (Supports Rich Text & Images)</label>
-                <ReactQuill
-                  theme="snow"
-                  value={formData.long_description}
-                  onChange={(content) => setFormData((prev) => ({ ...prev, long_description: content }))}
-                  modules={quillModules}
-                  formats={quillFormats}
-                  placeholder="Enter detailed long description, images, formatting, tables..."
-                  className="bg-white rounded-xl text-slate-900"
-                />
+              <div id="field-long-description" className="space-y-2">
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Big Description (Supports Rich Text & Images) <span className="text-rose-500">*</span>
+                </label>
+                <div className={`rounded-xl border transition-all ${fieldErrors.long_description ? "border-rose-500 animate-error-blink p-0.5" : "border-transparent"}`}>
+                  <ReactQuill
+                    theme="snow"
+                    value={formData.long_description}
+                    onChange={(content) => {
+                      setFormData((prev) => ({ ...prev, long_description: content }));
+                      if (fieldErrors.long_description) setFieldErrors((p) => ({ ...p, long_description: "" }));
+                    }}
+                    modules={quillModules}
+                    formats={quillFormats}
+                    placeholder="Enter detailed long description, images, formatting, tables..."
+                    className="bg-white rounded-xl text-slate-900"
+                  />
+                </div>
+                {fieldErrors.long_description && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.long_description}</p>
+                )}
               </div>
             </div>
           </div>
@@ -920,9 +967,15 @@ const AddProduct = () => {
 
             <div className="grid grid-cols-2 gap-8">
               {/* MAIN VISUAL */}
-              <div className="space-y-4">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Main Image</label>
-                <div className="relative aspect-video rounded-2xl overflow-hidden bg-white border border-slate-200 group">
+              <div id="field-main-image" className="space-y-4">
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Main Image <span className="text-rose-500">*</span>
+                </label>
+                <div
+                  className={`relative aspect-video rounded-2xl overflow-hidden bg-white border group ${
+                    fieldErrors.image ? "border-rose-500 animate-error-blink" : "border-slate-200"
+                  }`}
+                >
                   {mainPreview ? (
                     <>
                       <img src={mainPreview} alt="Preview" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
@@ -938,10 +991,21 @@ const AddProduct = () => {
                     <label className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-slate-100/50">
                       <FaCloudUploadAlt className="text-3xl text-slate-600 mb-3" />
                       <span className="text-[0.55rem] font-black uppercase tracking-[0.2em] text-slate-500">Upload Image</span>
-                      <input type="file" onChange={handleMainImageChange} accept="image/*" hidden />
+                      <input
+                        type="file"
+                        onChange={(e) => {
+                          handleMainImageChange(e);
+                          if (fieldErrors.image) setFieldErrors((p) => ({ ...p, image: "" }));
+                        }}
+                        accept="image/*"
+                        hidden
+                      />
                     </label>
                   )}
                 </div>
+                {fieldErrors.image && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.image}</p>
+                )}
               </div>
 
 
@@ -1262,15 +1326,25 @@ const AddProduct = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">SKU / Model Number</label>
+                  <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                    SKU / Model Number <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     type="text"
                     name="model_number"
                     value={formData.model_number}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all"
+                    onChange={(e) => {
+                      handleChange(e);
+                      if (fieldErrors.model_number) setFieldErrors((p) => ({ ...p, model_number: "" }));
+                    }}
+                    className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all ${
+                      fieldErrors.model_number ? "border-rose-500 animate-error-blink" : "border-slate-200"
+                    }`}
                     placeholder="e.g. CL3 or 31004"
                   />
+                  {fieldErrors.model_number && (
+                    <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.model_number}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Feature</label>
