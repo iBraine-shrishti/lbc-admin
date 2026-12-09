@@ -118,6 +118,21 @@ const AdminUsers = () => {
         </button>
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4">
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[0.6rem] font-black uppercase">Super Admin</span>
+          <p className="text-xs text-slate-600 mt-2">Full access to all tabs including Admin Users, Settings, Reports, Banners, Products, Orders & Refunds.</p>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-2xl p-4">
+          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[0.6rem] font-black uppercase">Store Manager</span>
+          <p className="text-xs text-slate-600 mt-2">Access to Products, Categories, Inventory, Orders, Customers, Discounts, Blog, Reports & Banners (no Settings or Admin Users).</p>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-2xl p-4">
+          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[0.6rem] font-black uppercase">Order Support</span>
+          <p className="text-xs text-slate-600 mt-2">Access to Dashboard, Orders (Invoices & Refunds), Customers, FAQs & Reviews only.</p>
+        </div>
+      </div>
+
       <div className="bg-white border border-slate-200 rounded-[2rem] shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-40 flex flex-col items-center justify-center">

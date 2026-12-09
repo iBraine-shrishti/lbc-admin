@@ -75,6 +75,13 @@ const AdminLogin = () => {
         if (response.ok && data.token) {
           localStorage.setItem("lbc_admin_token", data.token);
           localStorage.setItem("orm_admin_token", data.token);
+          const userInfo = data.user || {
+            username: formData.username,
+            email: formData.username,
+            role: "manager",
+          };
+          localStorage.setItem("lbc_admin_user", JSON.stringify(userInfo));
+          localStorage.setItem("orm_admin_user", JSON.stringify(userInfo));
           navigate("/dashboard");
           return;
         }

@@ -21,6 +21,7 @@ import {
   FaImages,
   FaCog,
 } from "react-icons/fa";
+import { hasPermission, ROLE_LABELS, normalizeRole } from "../../utils/permissions";
 
 const AdminSidebar = ({
   isCollapsed = false,
@@ -196,28 +197,31 @@ const AdminSidebar = ({
         </Link>
 
         {/* TOP SELLING ITEMS */}
-        <Link
-          to="/top-selling"
-          title="Top Selling Items"
-          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
-            isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
-          } ${
-            isActive("/top-selling")
-              ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
-              : "text-slate-300 hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <FaFire
-            className={`text-base shrink-0 ${
+        {hasPermission("top-selling") && (
+          <Link
+            to="/top-selling"
+            title="Top Selling Items"
+            className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
+              isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
+            } ${
               isActive("/top-selling")
-                ? "text-[#212121]"
-                : "text-amber-400 group-hover:text-amber-300"
+                ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
-          />
-          {(!isCollapsed || isMobileOpen) && <span>Top Selling Items</span>}
-        </Link>
+          >
+            <FaFire
+              className={`text-base shrink-0 ${
+                isActive("/top-selling")
+                  ? "text-[#212121]"
+                  : "text-amber-400 group-hover:text-amber-300"
+              }`}
+            />
+            {(!isCollapsed || isMobileOpen) && <span>Top Selling Items</span>}
+          </Link>
+        )}
 
         {/* PRODUCTS GROUP */}
+        {hasPermission("products") && (
         <div className="flex flex-col">
           <div
             title="Products"
@@ -271,6 +275,7 @@ const AdminSidebar = ({
             </div>
           )}
         </div>
+        )}
 
         {/* ORDERS GROUP */}
         <div className="flex flex-col">
@@ -375,6 +380,7 @@ const AdminSidebar = ({
         </div>
 
         {/* DISCOUNTS */}
+        {hasPermission("discount") && (
         <Link
           to="/discount"
           title="Discounts"
@@ -395,6 +401,7 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>Discounts</span>}
         </Link>
+        )}
 
         {/* FAQS */}
         <Link
@@ -441,6 +448,7 @@ const AdminSidebar = ({
         </Link>
 
         {/* BLOG GROUP */}
+        {hasPermission("blog") && (
         <div className="flex flex-col">
           <div
             title="Blog"
@@ -490,8 +498,10 @@ const AdminSidebar = ({
             </div>
           )}
         </div>
+        )}
 
         {/* REPORTS */}
+        {hasPermission("reports") && (
         <Link
           to="/reports"
           title="Reports"
@@ -512,8 +522,10 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>Reports</span>}
         </Link>
+        )}
 
         {/* BANNERS */}
+        {hasPermission("banners") && (
         <Link
           to="/banners"
           title="Banners"
@@ -534,8 +546,10 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>Banners</span>}
         </Link>
+        )}
 
         {/* ADMIN USERS */}
+        {hasPermission("admin-users") && (
         <Link
           to="/admin-users"
           title="Admin Users"
@@ -556,8 +570,10 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>Admin Users</span>}
         </Link>
+        )}
 
         {/* SETTINGS */}
+        {hasPermission("settings") && (
         <Link
           to="/settings"
           title="Settings"
@@ -578,6 +594,7 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>Settings</span>}
         </Link>
+        )}
       </nav>
 
       {/* FOOTER USER / LOGOUT */}
@@ -594,8 +611,8 @@ const AdminSidebar = ({
                 </h4>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                  <span className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest truncate max-w-[130px] block">
-                    {adminUser.email || "support@lbcmoto.com"}
+                  <span className="text-[0.55rem] font-bold text-[#FECD08] uppercase tracking-widest truncate max-w-[130px] block">
+                    {ROLE_LABELS[normalizeRole(adminUser.role)] || "Super Admin"}
                   </span>
                 </div>
               </div>
