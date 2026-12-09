@@ -168,6 +168,28 @@ const Reviews = () => {
                       <div className="font-bold text-xs text-slate-800">"{rev.title}"</div>
                     )}
                     <p className="text-xs text-slate-600 leading-relaxed">{rev.comment}</p>
+                    {((Array.isArray(rev.images) && rev.images.length > 0) || rev.video) && (
+                      <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                        {(Array.isArray(rev.images) ? rev.images : []).slice(0, 5).map((imgUrl, idx) => {
+                          const src = imgUrl.startsWith("http") ? imgUrl : `${API_BASE}${imgUrl.startsWith("/") ? "" : "/"}${imgUrl}`;
+                          return (
+                            <a key={idx} href={src} target="_blank" rel="noopener noreferrer" className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 block">
+                              <img src={src} alt={`Review ${idx + 1}`} className="w-full h-full object-cover" />
+                            </a>
+                          );
+                        })}
+                        {rev.video && (() => {
+                          const vSrc = rev.video.startsWith("http") ? rev.video : `${API_BASE}${rev.video.startsWith("/") ? "" : "/"}${rev.video}`;
+                          return (
+                            <video
+                              src={vSrc}
+                              controls
+                              className="h-16 w-28 rounded-xl border border-slate-200 bg-black object-cover"
+                            />
+                          );
+                        })()}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
