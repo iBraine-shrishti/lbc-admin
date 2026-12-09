@@ -107,17 +107,19 @@ const Inventory = () => {
     return s !== null && s <= 0;
   }).length;
 
-  const filteredProducts = products.filter((p) => {
-    const matchesSearch =
-      p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.id.toString().includes(searchTerm);
-    const s = getEffectiveStock(p);
-    const matchesStock =
-      stockFilter === "All" ||
-      (stockFilter === "LowStock" && s !== null && s > 0 && s <= 5) ||
-      (stockFilter === "OutOfStock" && s !== null && s <= 0);
-    return matchesSearch && matchesStock;
-  });
+  const filteredProducts = products
+    .filter((p) => {
+      const matchesSearch =
+        p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.id.toString().includes(searchTerm);
+      const s = getEffectiveStock(p);
+      const matchesStock =
+        stockFilter === "All" ||
+        (stockFilter === "LowStock" && s !== null && s > 0 && s <= 5) ||
+        (stockFilter === "OutOfStock" && s !== null && s <= 0);
+      return matchesSearch && matchesStock;
+    })
+    .sort((a, b) => Number(a.id) - Number(b.id));
 
   return (
     <div className="space-y-8 animate-fadeInUp pb-20">
