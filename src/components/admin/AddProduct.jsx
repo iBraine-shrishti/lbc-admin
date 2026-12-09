@@ -453,14 +453,31 @@ const AddProduct = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const errs = {};
-    if (!formData.title || !formData.title.trim()) errs.title = "Product title is required";
+    const missingList = [];
+    if (!formData.title || !formData.title.trim()) {
+      errs.title = "Product Title is required";
+      missingList.push("Product Title");
+    }
     const numPrice = Number(formData.price);
-    if (!Number.isFinite(numPrice) || numPrice <= 0) errs.price = "Valid price greater than 0 is required";
-    if (!formData.category || !formData.category.trim()) errs.category = "Select at least one category";
+    if (!Number.isFinite(numPrice) || numPrice <= 0) {
+      errs.price = "Selling Price must be greater than ₹0";
+      missingList.push("Selling Price (> ₹0)");
+    }
+    if (!formData.category || !formData.category.trim()) {
+      errs.category = "Select at least one Category from the list";
+      missingList.push("Category");
+    }
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
-      setFormBanner("Please fill in all required fields highlighted in red.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setFormBanner(`Cannot save product — missing required fields: ${missingList.join(", ")}.`);
+      const firstKey = errs.title ? "title" : errs.price ? "price" : "category";
+      const targetEl = document.querySelector(`[name="${firstKey}"]`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (firstKey !== "category") targetEl.focus();
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
       return;
     }
     setFieldErrors({});
@@ -625,7 +642,7 @@ const AddProduct = () => {
                       if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: "" }));
                     }}
                     className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all ${
-                      fieldErrors.title ? "border-rose-500 bg-rose-50/40" : "border-slate-200"
+                      fieldErrors.title ? "border-rose-500 animate-error-blink" : "border-slate-200"
                     }`}
                     placeholder="Enter product title..."
                     required
@@ -1304,7 +1321,7 @@ const AddProduct = () => {
                   readOnly
                   placeholder="Select a category below..."
                   className={`w-full bg-slate-100 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none cursor-not-allowed ${
-                    fieldErrors.category ? "border-rose-500 bg-rose-50/40" : "border-slate-200"
+                    fieldErrors.category ? "border-rose-500 animate-error-blink" : "border-slate-200"
                   }`}
                 />
                 {fieldErrors.category && (
@@ -1334,6 +1351,9 @@ const AddProduct = () => {
                                 ? nonTopSelected[nonTopSelected.length - 1].title
                                 : "";
                             setFormData({ ...formData, collections: newCols, category: autoCategory });
+                            if (autoCategory && fieldErrors.category) {
+                              setFieldErrors((p) => ({ ...p, category: "" }));
+                            }
                           }}
                           className="accent-[#FECD08] rounded"
                         />
@@ -1436,7 +1456,7 @@ const AddProduct = () => {
                     if (fieldErrors.price) setFieldErrors((p) => ({ ...p, price: "" }));
                   }}
                   className={`w-full bg-[#FECD08]/5 border p-4 rounded-xl text-[#b89000] text-lg font-black tracking-tighter outline-none focus:bg-[#FECD08]/10 transition-all ${
-                    fieldErrors.price ? "border-rose-500 bg-rose-50/40" : "border-[#FECD08]/20"
+                    fieldErrors.price ? "border-rose-500 animate-error-blink" : "border-[#FECD08]/20"
                   }`}
                   required
                 />

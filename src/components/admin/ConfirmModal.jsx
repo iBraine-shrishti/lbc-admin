@@ -3,6 +3,7 @@ import { FaExclamationTriangle, FaTimes } from "react-icons/fa";
 
 const ConfirmModal = ({
   open,
+  isOpen,
   title = "Confirm Action",
   message = "Are you sure you want to proceed? This action cannot be undone.",
   confirmText = "Confirm",
@@ -11,11 +12,12 @@ const ConfirmModal = ({
   onConfirm,
   onCancel,
 }) => {
-  if (!open) return null;
+  const visible = Boolean(open || isOpen);
+  if (!visible) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
       onClick={onCancel}
     >
       <div

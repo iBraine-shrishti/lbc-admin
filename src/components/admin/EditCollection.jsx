@@ -71,9 +71,25 @@ const EditCollection = () => {
   };
 
   const handleSave = async () => {
+    const errs = {};
+    const missingList = [];
     if (!collection.title || !collection.title.trim()) {
-      setFieldErrors({ title: "Category title is required" });
-      setFormBanner("Please fill in the highlighted required fields.");
+      errs.title = "Category Title is required (e.g. Women T-shirts)";
+      missingList.push("Category Title");
+    }
+    if (!collection.category || !collection.category.trim()) {
+      errs.category = "Select a Category Group from the dropdown";
+      missingList.push("Category Group");
+    }
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs);
+      setFormBanner(`Cannot save category — missing required fields: ${missingList.join(", ")}.`);
+      const targetName = errs.title ? "collection-title" : "collection-category";
+      const el = document.querySelector(`[name="${targetName}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus();
+      }
       return;
     }
     setFieldErrors({});
@@ -280,13 +296,14 @@ const EditCollection = () => {
                 </label>
                 <input
                   type="text"
+                  name="collection-title"
                   value={collection.title}
                   onChange={(e) => {
                     setCollection({ ...collection, title: e.target.value });
                     if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: "" }));
                   }}
                   className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all ${
-                    fieldErrors.title ? "border-rose-500 bg-rose-50/40" : "border-slate-200"
+                    fieldErrors.title ? "border-rose-500 animate-error-blink" : "border-slate-200"
                   }`}
                   placeholder="e.g. Women T-shirts"
                 />
@@ -296,11 +313,19 @@ const EditCollection = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Category Group</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Category Group <span className="text-rose-500">*</span>
+                </label>
                 <select
+                  name="collection-category"
                   value={collection.category || ""}
-                  onChange={(e) => setCollection({ ...collection, category: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none"
+                  onChange={(e) => {
+                    setCollection({ ...collection, category: e.target.value });
+                    if (fieldErrors.category) setFieldErrors((p) => ({ ...p, category: "" }));
+                  }}
+                  className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all appearance-none ${
+                    fieldErrors.category ? "border-rose-500 animate-error-blink" : "border-slate-200"
+                  }`}
                 >
                   <option value="" disabled className="bg-white text-slate-400">
                     Select Category
@@ -311,6 +336,9 @@ const EditCollection = () => {
                     </option>
                   ))}
                 </select>
+                {fieldErrors.category && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.category}</p>
+                )}
               </div>
 
               <div className="space-y-2">

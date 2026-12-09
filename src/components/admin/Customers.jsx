@@ -255,15 +255,23 @@ const Customers = () => {
                               </div>
                             </td>
                             <td className="p-6">
-                              <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border ${cust.id % 2 === 0 ? "bg-green-500/10 border-green-500/20 text-green-500" : "bg-slate-100 border-slate-200 text-slate-500"}`}>
-                                 <div className={`w-1 h-1 rounded-full ${cust.id % 2 === 0 ? "bg-green-500" : "bg-white/40"} animate-pulse`}></div>
-                                 <span className="text-[0.55rem] font-black uppercase tracking-widest">{cust.id % 2 === 0 ? "Subscribed" : "Guest"}</span>
+                              <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border ${cust.orders_count > 0 ? "bg-green-500/10 border-green-500/20 text-green-600" : "bg-slate-100 border-slate-200 text-slate-500"}`}>
+                                 <div className={`w-1 h-1 rounded-full ${cust.orders_count > 0 ? "bg-green-500" : "bg-slate-400"}`}></div>
+                                 <span className="text-[0.55rem] font-black uppercase tracking-widest">{cust.orders_count > 0 ? "Buyer" : "Registered"}</span>
                               </div>
                             </td>
                             <td className="p-6">
-                              <div className="flex items-center gap-2 text-slate-500 text-[0.7rem] font-bold">
-                                <FaMapMarkerAlt size={10} className="text-slate-500" /> {cust.location}
-                              </div>
+                              {(() => {
+                                const locText = [cust.city, cust.state].filter(Boolean).join(", ") || cust.location || "";
+                                return (
+                                  <div className="flex items-center gap-2 text-slate-500 text-[0.7rem] font-bold">
+                                    <FaMapMarkerAlt size={10} className="text-slate-400 shrink-0" />
+                                    <span className={locText ? "text-slate-700" : "text-slate-400 italic"}>
+                                      {locText || "Not Provided"}
+                                    </span>
+                                  </div>
+                                );
+                              })()}
                             </td>
                             <td className="p-6">
                               <span className="px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[0.6rem] font-black text-slate-500 uppercase tracking-widest">

@@ -65,3 +65,20 @@
   min-height: 150px;
   color: #0f172a;
 }
+
+@keyframes errorBlink {
+  0%, 100% {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.32);
+    background-color: #fef2f2;
+  }
+  50% {
+    border-color: #fca5a5;
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.08);
+    background-color: #ffffff;
+  }
+}
+
+.animate-error-blink {
+  animation: errorBlink 0.75s ease-in-out infinite;
+}
