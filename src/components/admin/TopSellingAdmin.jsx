@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import { resolveAdminImageUrl } from "../../utils/media";
+import ConfirmModal from "./ConfirmModal";
 
 const cleanImageUrl = (path) => resolveAdminImageUrl(path, "");
 
@@ -24,6 +25,7 @@ const TopSellingAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
   const token = localStorage.getItem("orm_admin_token");
   const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -158,40 +160,43 @@ const TopSellingAdmin = () => {
   };
 
   // Remove product from Top Selling collection
-  const handleRemoveProduct = async (product) => {
+  const handleRemoveProduct = (product) => {
     if (!topCollection) return;
-    const confirmRemove = window.confirm(
-      `Remove "${product.title}" from Top Selling Items?`
-    );
-    if (!confirmRemove) return;
-
-    setActionLoading(true);
-    try {
-      const currentCols = product.collections || [];
-      const updatedCols = currentCols.filter((cId) => cId !== topCollection.id);
-      const res = await fetch(`${apiBase}/api/products/${product.slug}/`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Token ${token}`,
-        },
-        body: JSON.stringify({ collections: updatedCols }),
-      });
-      if (res.ok) {
-        const newList = assignedProducts.filter((p) => p.id !== product.id);
-        setAssignedProducts(newList);
-        setAllProducts((prev) =>
-          prev.map((p) =>
-            p.id === product.id ? { ...p, collections: updatedCols } : p
-          )
-        );
-        await saveCollectionOrder(newList, topCollection.id);
-      }
-    } catch (err) {
-      console.error("Error removing product from Top Selling:", err);
-    } finally {
-      setActionLoading(false);
-    }
+    setConfirmModal({
+      open: true,
+      title: "Remove Top Selling Item",
+      message: `Remove "${product.title}" from Top Selling Items?`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        setActionLoading(true);
+        try {
+          const currentCols = product.collections || [];
+          const updatedCols = currentCols.filter((cId) => cId !== topCollection.id);
+          const res = await fetch(`${apiBase}/api/products/${product.slug}/`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Token ${token}`,
+            },
+            body: JSON.stringify({ collections: updatedCols }),
+          });
+          if (res.ok) {
+            const newList = assignedProducts.filter((p) => p.id !== product.id);
+            setAssignedProducts(newList);
+            setAllProducts((prev) =>
+              prev.map((p) =>
+                p.id === product.id ? { ...p, collections: updatedCols } : p
+              )
+            );
+            await saveCollectionOrder(newList, topCollection.id);
+          }
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setActionLoading(false);
+        }
+      },
+    });
   };
 
   // Reorder assigned products in UI state and save order
@@ -486,6 +491,14 @@ const TopSellingAdmin = () => {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

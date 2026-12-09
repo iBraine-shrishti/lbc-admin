@@ -19,10 +19,12 @@ import {
 } from "react-icons/fa";
 
 import { LBC_CATEGORIES } from "../../utils/categories";
+import ConfirmModal from "./ConfirmModal";
 
 const CATEGORIES = LBC_CATEGORIES;
 
 const CreateDiscount = () => {
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = !!id;
@@ -282,19 +284,26 @@ const CreateDiscount = () => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm("Permanently delete this discount offer?")) return;
-    const token = localStorage.getItem("orm_admin_token");
-    try {
-      await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/coupons/${id}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Token ${token}` },
-      });
-      navigate("/discount");
-    } catch (e) {
-      console.error(e);
-      alert("Failed to delete discount.");
-    }
+  const handleDelete = () => {
+    setConfirmModal({
+      open: true,
+      title: "Delete Discount Offer",
+      message: "Are you sure you want to permanently delete this discount offer?",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        try {
+          await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/coupons/${id}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Token ${token}` },
+          });
+          navigate("/discount");
+        } catch (e) {
+          console.error(e);
+          alert("Failed to delete discount.");
+        }
+      },
+    });
   };
 
   return (
@@ -948,6 +957,14 @@ const CreateDiscount = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };
