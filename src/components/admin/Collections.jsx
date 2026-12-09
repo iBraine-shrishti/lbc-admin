@@ -22,7 +22,12 @@ const Collections = () => {
         return res.json();
       })
       .then((data) => {
-        setCollections(data);
+        const list = Array.isArray(data) ? data : [];
+        setCollections(
+          list.filter(
+            (c) => c.slug !== "top-selling-items" && !/^top selling items$/i.test((c.title || "").trim())
+          )
+        );
         setLoading(false);
       })
       .catch((err) => {
