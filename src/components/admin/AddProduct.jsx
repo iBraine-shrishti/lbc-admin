@@ -619,6 +619,12 @@ const AddProduct = () => {
         </div>
       </div>
 
+      {formBanner && (
+        <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-700 text-xs font-black tracking-wide animate-error-blink">
+          {formBanner}
+        </div>
+      )}
+
       <form className="grid grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: CORE SPECS */}
         <div className="col-span-8 flex flex-col gap-8 max-lg:col-span-12">
