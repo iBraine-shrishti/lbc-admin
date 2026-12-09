@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { resolveAdminImageUrl } from "../../utils/media";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
@@ -2484,8 +2485,9 @@ const OrderDetails = () => {
       </div>
 
       {/* REFUND MODAL */}
-      {showRefundModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+      {showRefundModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
@@ -2553,7 +2555,8 @@ const OrderDetails = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <ConfirmModal

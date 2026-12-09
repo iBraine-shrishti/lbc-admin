@@ -203,8 +203,9 @@ const Orders = () => {
       if (order.is_deleted) return false;
       if (activeTab === "Unpaid" && order.is_paid) return false;
       if (activeTab === "Paid" && !order.is_paid) return false;
-      if (activeTab === "Open" && (order.status === "Delivered" || order.status === "Cancelled")) return false;
+      if (activeTab === "Open" && (order.status === "Delivered" || order.status === "Cancelled" || order.status === "Refunded")) return false;
       if (activeTab === "Delivered" && (order.status || "").toLowerCase() !== "delivered") return false;
+      if (activeTab === "Refunded" && (order.status || "").toLowerCase() !== "refunded") return false;
     }
 
     const search = searchTerm.toLowerCase();
@@ -283,7 +284,7 @@ const Orders = () => {
         {/* TAB NAVIGATION */}
         <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50 flex-wrap gap-4">
            <div className="flex gap-2 flex-wrap">
-              {["All", "Unpaid", "Paid", "Open", "Delivered", "Deleted"].map((tab) => {
+              {["All", "Unpaid", "Paid", "Open", "Delivered", "Refunded", "Deleted"].map((tab) => {
                 const count = tab === "Deleted" 
                   ? orders.filter(o => o.is_deleted).length
                   : tab === "All"
@@ -293,7 +294,9 @@ const Orders = () => {
                   : tab === "Paid"
                   ? orders.filter(o => !o.is_deleted && o.is_paid).length
                   : tab === "Open"
-                  ? orders.filter(o => !o.is_deleted && o.status !== "Delivered" && o.status !== "Cancelled").length
+                  ? orders.filter(o => !o.is_deleted && o.status !== "Delivered" && o.status !== "Cancelled" && o.status !== "Refunded").length
+                  : tab === "Refunded"
+                  ? orders.filter(o => !o.is_deleted && (o.status || "").toLowerCase() === "refunded").length
                   : orders.filter(o => !o.is_deleted && (o.status || "").toLowerCase() === "delivered").length;
 
                 return (
@@ -411,13 +414,15 @@ const Orders = () => {
                                 </div>
                               ) : (
                                 <span className={`px-3 py-1 border rounded-full text-[0.55rem] font-black uppercase tracking-widest ${
-                                   order.status === "Delivered"
-                                     ? "bg-green-500/10 border-green-500/20 text-green-500"
-                                     : order.status === "Shipped"
-                                     ? "bg-blue-500/10 border-blue-500/20 text-blue-500"
-                                     : order.status === "Cancelled"
-                                     ? "bg-[#FECD08]/10 border-[#FECD08]/20 text-[#b89000]"
-                                     : "bg-slate-100 border-slate-200 text-slate-700"
+                                     order.status === "Delivered"
+                                       ? "bg-green-500/10 border-green-500/20 text-green-500"
+                                       : order.status === "Shipped"
+                                       ? "bg-blue-500/10 border-blue-500/20 text-blue-500"
+                                       : order.status === "Refunded"
+                                       ? "bg-rose-50 border-rose-200 text-rose-600"
+                                       : order.status === "Cancelled"
+                                       ? "bg-[#FECD08]/10 border-[#FECD08]/20 text-[#b89000]"
+                                       : "bg-slate-100 border-slate-200 text-slate-700"
                                  }`}>
                                    {order.status || "Processing"}
                                  </span>
