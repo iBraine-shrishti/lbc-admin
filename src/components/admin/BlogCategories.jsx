@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { FaTrash, FaPlus, FaLayerGroup, FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import ConfirmModal from "./ConfirmModal";
 
 const BlogCategories = () => {
   const [categories, setCategories] = useState([]);
   const [newCatName, setNewCatName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/blog-categories/`)
@@ -34,16 +36,23 @@ const BlogCategories = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this classification?")) return;
-    try {
-      await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/blog-categories/${id}/`, {
-        method: "DELETE",
-      });
-      setCategories(categories.filter((c) => c.id !== id));
-    } catch (err) {
-      console.error(err);
-    }
+  const handleDelete = (id) => {
+    setConfirmModal({
+      open: true,
+      title: "Delete Classification",
+      message: "Are you sure you want to delete this blog classification?",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        try {
+          await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/blog-categories/${id}/`, {
+            method: "DELETE",
+          });
+          setCategories((prev) => prev.filter((c) => c.id !== id));
+        } catch (err) {
+          console.error(err);
+        }
+      },
+    });
   };
 
   return (
@@ -131,6 +140,14 @@ const BlogCategories = () => {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

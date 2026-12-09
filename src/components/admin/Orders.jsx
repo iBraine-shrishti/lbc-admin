@@ -162,7 +162,7 @@ const Orders = () => {
   useEffect(() => {
     const token = localStorage.getItem("orm_admin_token");
     if (!token) {
-      navigate("/admin-login");
+      navigate("/admin");
       return;
     }
 
@@ -183,7 +183,7 @@ const Orders = () => {
       })
       .catch((err) => {
         console.error(err);
-        if (err.message === "Unauthorized") navigate("/admin-login");
+        if (err.message === "Unauthorized") navigate("/admin");
         setLoading(false);
       });
   }, [navigate]);

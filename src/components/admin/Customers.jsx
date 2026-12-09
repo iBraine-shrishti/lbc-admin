@@ -18,6 +18,7 @@ import {
 } from "react-icons/fa";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { exportCustomersToExcel } from "../../utils/exportCustomersExcel";
+import ConfirmModal from "./ConfirmModal";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -32,31 +33,35 @@ const Customers = () => {
 
   const [searchParams] = useSearchParams();
   const segmentFilter = searchParams.get("segment");
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
-  const handleDeleteCustomer = async (e, customerEmail, customerName) => {
+  const handleDeleteCustomer = (e, customerEmail, customerName) => {
     e.stopPropagation();
     const displayName = customerName || customerEmail;
-    if (!window.confirm(`Are you sure you want to delete customer '${displayName}' (${customerEmail})? This action cannot be undone.`)) {
-      return;
-    }
+    setConfirmModal({
+      open: true,
+      title: "Delete Customer",
+      message: `Are you sure you want to delete customer '${displayName}' (${customerEmail})? This action cannot be undone.`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        try {
+          const res = await fetch(`${BASE_URL}/api/customers/delete/${encodeURIComponent(customerEmail)}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Token ${token}` },
+          });
 
-    const token = localStorage.getItem("orm_admin_token");
-    try {
-      const res = await fetch(`${BASE_URL}/api/customers/delete/${encodeURIComponent(customerEmail)}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Token ${token}` },
-      });
-
-      if (res.ok) {
-        setCustomers((prev) => prev.filter((c) => c.email.toLowerCase() !== customerEmail.toLowerCase()));
-        alert(`Customer '${displayName}' deleted successfully.`);
-      } else {
-        alert("Failed to delete customer. Please try again.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error deleting customer.");
-    }
+          if (res.ok) {
+            setCustomers((prev) => prev.filter((c) => c.email.toLowerCase() !== customerEmail.toLowerCase()));
+          } else {
+            alert("Failed to delete customer. Please try again.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error deleting customer.");
+        }
+      },
+    });
   };
 
   useEffect(() => {
@@ -387,6 +392,13 @@ const Customers = () => {
         </div>
       </div>
 
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

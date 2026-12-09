@@ -8,7 +8,7 @@ const AdminProtectedRoute = () => {
 
   // If no token, redirect to Admin Login
   if (!adminToken) {
-    return <Navigate to="/admin-login" replace />;
+    return <Navigate to="/admin" replace />;
   }
 
   // If token exists, show the Admin Layout

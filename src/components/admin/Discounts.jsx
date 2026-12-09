@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaPlus, FaSearch, FaTag, FaTrash, FaTicketAlt, FaClock, FaCheckCircle, FaExclamationCircle, FaChevronLeft, FaChevronRight, FaAngleDoubleLeft, FaAngleDoubleRight } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
+import ConfirmModal from "./ConfirmModal";
 
 const Discounts = () => {
   const navigate = useNavigate();
@@ -10,6 +11,7 @@ const Discounts = () => {
   const [activeTab, setActiveTab] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
   useEffect(() => {
     setCurrentPage(1);
@@ -38,15 +40,22 @@ const Discounts = () => {
     return "Active";
   };
 
-  const handleDelete = async (e, id) => {
+  const handleDelete = (e, id) => {
     e.stopPropagation();
-    if (!window.confirm("Delete this discount code?")) return;
-    const token = localStorage.getItem("orm_admin_token");
-    await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/coupons/${id}/`, {
-      method: "DELETE",
-      headers: { Authorization: `Token ${token}` },
+    setConfirmModal({
+      open: true,
+      title: "Delete Discount Code",
+      message: "Are you sure you want to delete this discount code?",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/coupons/${id}/`, {
+          method: "DELETE",
+          headers: { Authorization: `Token ${token}` },
+        });
+        setCoupons((prev) => prev.filter((c) => c.id !== id));
+      },
     });
-    setCoupons(coupons.filter((c) => c.id !== id));
   };
 
   const filteredCoupons = coupons.filter((c) => {
@@ -297,6 +306,14 @@ const Discounts = () => {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

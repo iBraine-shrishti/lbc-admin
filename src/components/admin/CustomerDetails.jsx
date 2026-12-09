@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import { resolveAdminImageUrl } from "../../utils/media";
+import ConfirmModal from "./ConfirmModal";
 
 const cleanImageUrl = (path) => resolveAdminImageUrl(path, "");
 
@@ -22,11 +23,12 @@ const CustomerDetails = () => {
   const [customer, setCustomer] = useState(null);
   const [customerOrders, setCustomerOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
   const token = localStorage.getItem("orm_admin_token");
 
   useEffect(() => {
     if (!token) {
-      navigate("/admin-login");
+      navigate("/admin");
       return;
     }
 
@@ -94,28 +96,31 @@ const CustomerDetails = () => {
     );
   }
 
-  const handleDeleteCustomer = async () => {
+  const handleDeleteCustomer = () => {
     const displayName = `${customer.first_name || ""} ${customer.last_name || ""}`.trim() || email;
-    if (!window.confirm(`Are you sure you want to delete customer '${displayName}' (${email})? All associated order records will also be deleted.`)) {
-      return;
-    }
+    setConfirmModal({
+      open: true,
+      title: "Delete Customer",
+      message: `Are you sure you want to delete customer '${displayName}' (${email})? All associated order records will also be deleted.`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        try {
+          const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/customers/delete/${encodeURIComponent(email)}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Token ${token}` },
+          });
 
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/customers/delete/${encodeURIComponent(email)}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Token ${token}` },
-      });
-
-      if (res.ok) {
-        alert(`Customer '${displayName}' deleted successfully.`);
-        navigate("/customers");
-      } else {
-        alert("Failed to delete customer.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error deleting customer.");
-    }
+          if (res.ok) {
+            navigate("/customers");
+          } else {
+            alert("Failed to delete customer.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error deleting customer.");
+        }
+      },
+    });
   };
 
   return (
@@ -267,6 +272,14 @@ const CustomerDetails = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

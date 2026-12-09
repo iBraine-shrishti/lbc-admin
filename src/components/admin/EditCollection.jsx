@@ -154,7 +154,7 @@ const EditCollection = () => {
           });
 
           if (response.ok) {
-            navigate("/products/collections");
+            navigate("/products/categories");
           } else {
             alert("Failed to delete category. Ensure you have the permissions.");
           }
@@ -217,7 +217,7 @@ const EditCollection = () => {
       <div className="flex justify-between items-center bg-white shadow-sm backdrop-blur-3xl border border-slate-200 p-8 rounded-[2rem] sticky top-0 z-50">
         <div className="flex items-center gap-6">
           <Link
-            to="/products/collections"
+            to="/products/categories"
             className="w-12 h-12 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center text-slate-700 transition-all hover:text-slate-900 hover:border-slate-200 active:scale-90"
           >
             <FaArrowLeft />
@@ -225,7 +225,7 @@ const EditCollection = () => {
           <div>
             <div className="flex items-center gap-3 mb-1">
                <div className="w-2.5 h-2.5 bg-[#f59e0b] rounded-full animate-pulse ring-2 ring-[#f59e0b]/20 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></div>
-               <span className="text-[0.55rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">{isCreateMode ? "New Collection" : "Edit Collection"}</span>
+               <span className="text-[0.55rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">{isCreateMode ? "New Category" : "Edit Category"}</span>
             </div>
             <h2 className="text-[1.8rem] font-black text-slate-900 uppercase tracking-tighter leading-none">
               {isCreateMode ? "Create" : "Update"} <span className="text-slate-900 font-heading">Collection</span>
