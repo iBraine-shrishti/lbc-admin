@@ -1,19 +1,21 @@
+export const ALL_PERMISSION_TABS = [
+  { key: "dashboard", label: "Dashboard" },
+  { key: "top-selling", label: "Top Selling Items" },
+  { key: "products", label: "Products & Categories" },
+  { key: "orders", label: "Orders & Refunds" },
+  { key: "customers", label: "Customers & Segments" },
+  { key: "discount", label: "Discounts" },
+  { key: "faqs", label: "FAQs" },
+  { key: "reviews", label: "Reviews" },
+  { key: "blog", label: "Blog" },
+  { key: "reports", label: "Reports & Exports" },
+  { key: "banners", label: "Banners" },
+  { key: "admin-users", label: "Admin Users" },
+  { key: "settings", label: "Settings" },
+];
+
 export const ROLE_PERMISSIONS = {
-  admin: [
-    "dashboard",
-    "top-selling",
-    "products",
-    "orders",
-    "customers",
-    "discount",
-    "faqs",
-    "reviews",
-    "blog",
-    "reports",
-    "banners",
-    "admin-users",
-    "settings",
-  ],
+  admin: ALL_PERMISSION_TABS.map((t) => t.key),
   manager: [
     "dashboard",
     "top-selling",
@@ -43,7 +45,7 @@ export function getCurrentAdminUser() {
       localStorage.getItem("orm_admin_user");
     if (raw) return JSON.parse(raw);
   } catch {}
-  return { username: "LBC Admin", email: "support@lbcmoto.com", role: "admin" };
+  return { username: "LBC Admin", email: "support@lbcmoto.com", role: "admin", permissions: null };
 }
 
 export function normalizeRole(rawRole) {
@@ -56,6 +58,9 @@ export function normalizeRole(rawRole) {
 
 export function hasPermission(sectionKey) {
   const user = getCurrentAdminUser();
+  if (Array.isArray(user?.permissions)) {
+    return user.permissions.includes(sectionKey);
+  }
   const roleKey = normalizeRole(user?.role);
   const allowed = ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS.admin;
   return allowed.includes(sectionKey);

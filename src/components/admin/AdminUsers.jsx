@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { FaPlus, FaTrash, FaUserShield, FaTimes } from "react-icons/fa";
+import { createPortal } from "react-dom";
+import { FaPlus, FaTrash, FaUserShield, FaTimes, FaLock, FaUnlock, FaSlidersH } from "react-icons/fa";
 import ConfirmModal from "./ConfirmModal";
+import { ALL_PERMISSION_TABS, ROLE_PERMISSIONS, ROLE_LABELS, normalizeRole } from "../../utils/permissions";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -8,8 +10,16 @@ const AdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [form, setForm] = useState({ username: "", email: "", password: "", role: "manager" });
+  const [editingUser, setEditingUser] = useState(null);
+  const [form, setForm] = useState({
+    username: "",
+    email: "",
+    password: "",
+    role: "manager",
+    permissions: [...ROLE_PERMISSIONS.manager],
+  });
   const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
   const loadUsers = () => {
@@ -28,44 +38,111 @@ const AdminUsers = () => {
     loadUsers();
   }, []);
 
-  const handleCreate = async (e) => {
+  const openCreateModal = () => {
+    setEditingUser(null);
+    setFormError("");
+    setForm({
+      username: "",
+      email: "",
+      password: "",
+      role: "manager",
+      permissions: [...ROLE_PERMISSIONS.manager],
+    });
+    setShowModal(true);
+  };
+
+  const openEditPermissionsModal = (user) => {
+    const roleKey = normalizeRole(user.role);
+    const currentPerms = Array.isArray(user.permissions)
+      ? user.permissions
+      : [...(ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS.admin)];
+    setEditingUser(user);
+    setFormError("");
+    setForm({
+      username: user.username || "",
+      email: user.email || "",
+      password: "",
+      role: roleKey,
+      permissions: currentPerms,
+    });
+    setShowModal(true);
+  };
+
+  const toggleTab = (key) => {
+    setForm((prev) => {
+      const exists = prev.permissions.includes(key);
+      return {
+        ...prev,
+        permissions: exists
+          ? prev.permissions.filter((k) => k !== key)
+          : [...prev.permissions, key],
+      };
+    });
+  };
+
+  const handleRoleSelectInModal = (newRole) => {
+    setForm((prev) => ({
+      ...prev,
+      role: newRole,
+      permissions: [...(ROLE_PERMISSIONS[newRole] || ROLE_PERMISSIONS.manager)],
+    }));
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
     setFormError("");
+    setSaving(true);
     const token = localStorage.getItem("orm_admin_token");
     try {
-      const res = await fetch(`${BASE_URL}/api/admin-users`, {
-        method: "POST",
+      const url = editingUser
+        ? `${BASE_URL}/api/admin-users/${editingUser.id}`
+        : `${BASE_URL}/api/admin-users`;
+      const method = editingUser ? "PATCH" : "POST";
+      const payload = editingUser
+        ? {
+            role: form.role,
+            permissions: form.permissions,
+            ...(form.password ? { password: form.password } : {}),
+          }
+        : form;
+
+      const res = await fetch(url, {
+        method,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Token ${token}`,
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setShowModal(false);
-        setForm({ username: "", email: "", password: "", role: "manager" });
         loadUsers();
       } else {
-        setFormError(data.error || "Failed to create admin user.");
+        setFormError(data.error || "Failed to save admin user.");
       }
     } catch {
-      setFormError("Network error creating admin user.");
+      setFormError("Network error saving admin user.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleRoleChange = async (user, role) => {
     const token = localStorage.getItem("orm_admin_token");
+    const defaultPerms = [...(ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.manager)];
     const res = await fetch(`${BASE_URL}/api/admin-users/${user.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Token ${token}`,
       },
-      body: JSON.stringify({ role }),
+      body: JSON.stringify({ role, permissions: defaultPerms }),
     });
     if (res.ok) {
-      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, role } : u)));
+      setUsers((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, role, permissions: defaultPerms } : u))
+      );
     }
   };
 
@@ -103,34 +180,16 @@ const AdminUsers = () => {
             Admin <span className="text-slate-900 font-heading">Users</span>
           </h2>
           <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">
-            Staff Accounts & Role Permissions
+            Staff Accounts & Per-User Navbar Tab Permissions
           </p>
         </div>
         <button
           type="button"
-          onClick={() => {
-            setFormError("");
-            setShowModal(true);
-          }}
-          className="bg-[#FECD08] text-[#212121] px-6 py-3 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] flex items-center gap-2 hover:shadow-md transition-all cursor-pointer"
+          onClick={openCreateModal}
+          className="bg-[#FECD08] text-[#212121] px-6 py-3.5 rounded-xl font-black text-[0.7rem] uppercase tracking-[0.2em] flex items-center gap-2 hover:shadow-md transition-all cursor-pointer"
         >
-          <FaPlus size={10} /> Invite Admin
+          <FaPlus size={10} /> Create Admin User
         </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[0.6rem] font-black uppercase">Super Admin</span>
-          <p className="text-xs text-slate-600 mt-2">Full access to all tabs including Admin Users, Settings, Reports, Banners, Products, Orders & Refunds.</p>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[0.6rem] font-black uppercase">Store Manager</span>
-          <p className="text-xs text-slate-600 mt-2">Access to Products, Categories, Inventory, Orders, Customers, Discounts, Blog, Reports & Banners (no Settings or Admin Users).</p>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[0.6rem] font-black uppercase">Order Support</span>
-          <p className="text-xs text-slate-600 mt-2">Access to Dashboard, Orders (Invoices & Refunds), Customers, FAQs & Reviews only.</p>
-        </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-[2rem] shadow-sm overflow-hidden">
@@ -140,126 +199,275 @@ const AdminUsers = () => {
             <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-500">Loading Staff...</span>
           </div>
         ) : (
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Staff</th>
-                <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Email</th>
-                <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Role</th>
-                <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {users.map((u) => (
-                <tr key={u.id} className="hover:bg-slate-50/70">
-                  <td className="p-6 font-bold text-slate-900 text-sm flex items-center gap-3">
-                    <FaUserShield className="text-[#b89000]" />
-                    <span>{u.username}</span>
-                  </td>
-                  <td className="p-6 text-xs font-bold text-slate-600">{u.email}</td>
-                  <td className="p-6">
-                    <select
-                      value={u.role || "admin"}
-                      onChange={(e) => handleRoleChange(u, e.target.value)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 outline-none"
-                    >
-                      <option value="admin">Super Admin</option>
-                      <option value="manager">Store Manager</option>
-                      <option value="support">Order Support</option>
-                    </select>
-                  </td>
-                  <td className="p-6 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(u)}
-                      className="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 inline-flex items-center justify-center hover:bg-rose-50 hover:text-rose-600"
-                    >
-                      <FaTrash size={13} />
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50">
+                  <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Staff Member</th>
+                  <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Role</th>
+                  <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Unlocked Navbar Tabs</th>
+                  <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {users.map((u) => {
+                  const roleKey = normalizeRole(u.role);
+                  const activePerms = Array.isArray(u.permissions)
+                    ? u.permissions
+                    : ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS.admin;
+                  return (
+                    <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="p-6">
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-10 h-10 rounded-xl bg-slate-900 text-[#FECD08] flex items-center justify-center font-black text-sm shrink-0">
+                            {(u.username || u.email || "A")[0].toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="font-black text-slate-900 text-sm flex items-center gap-2">
+                              <span>{u.username}</span>
+                              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[0.6rem] font-bold">
+                                {ROLE_LABELS[roleKey] || "Admin"}
+                              </span>
+                            </div>
+                            <div className="text-xs font-medium text-slate-500">{u.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-6">
+                        <select
+                          value={roleKey}
+                          onChange={(e) => handleRoleChange(u, e.target.value)}
+                          className="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 outline-none focus:border-[#FECD08] cursor-pointer"
+                        >
+                          <option value="admin">Super Admin</option>
+                          <option value="manager">Store Manager</option>
+                          <option value="support">Order Support</option>
+                        </select>
+                      </td>
+                      <td className="p-6">
+                        <div className="flex items-center gap-1.5 flex-wrap max-w-md">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[0.65rem] font-black">
+                            <FaUnlock size={9} /> {activePerms.length} / {ALL_PERMISSION_TABS.length} Tabs
+                          </span>
+                          {activePerms.slice(0, 3).map((k) => {
+                            const tabObj = ALL_PERMISSION_TABS.find((t) => t.key === k);
+                            return (
+                              <span
+                                key={k}
+                                className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[0.65rem] font-bold"
+                              >
+                                {tabObj?.label || k}
+                              </span>
+                            );
+                          })}
+                          {activePerms.length > 3 && (
+                            <span className="text-[0.65rem] font-bold text-slate-400">
+                              +{activePerms.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-6">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditPermissionsModal(u)}
+                            className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[0.65rem] font-black uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-[#FECD08] hover:text-slate-900 transition-colors cursor-pointer"
+                            title="Select which navbar tabs this user can view or lock"
+                          >
+                            <FaSlidersH size={11} /> Edit Tabs
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(u)}
+                            className="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 inline-flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
+                            title="Remove User"
+                          >
+                            <FaTrash size={12} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
-      {showModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Create Admin User</h3>
-              <button type="button" onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-700">
-                <FaTimes />
-              </button>
-            </div>
-            {formError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
-                {formError}
-              </div>
-            )}
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1">Username *</label>
-                <input
-                  type="text"
-                  required
-                  value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
-                />
-              </div>
-              <div>
-                <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1">Email *</label>
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
-                />
-              </div>
-              <div>
-                <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1">Password *</label>
-                <input
-                  type="password"
-                  required
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
-                />
-              </div>
-              <div>
-                <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1">Role</label>
-                <select
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
-                >
-                  <option value="admin">Super Admin</option>
-                  <option value="manager">Store Manager</option>
-                  <option value="support">Order Support</option>
-                </select>
-              </div>
-              <div className="flex justify-end gap-3 pt-2">
+      {showModal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto"
+            onClick={() => setShowModal(false)}
+          >
+            <div
+              className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-7 space-y-6 my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FECD08]/20 text-[#b89000] flex items-center justify-center">
+                    <FaUserShield size={16} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black uppercase tracking-tight text-slate-900">
+                      {editingUser ? `Tab Permissions — ${editingUser.username}` : "Create Admin User"}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Choose which navbar tabs are unlocked or locked for this admin account
+                    </p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-[0.65rem] font-black uppercase tracking-widest"
+                  className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#FECD08] text-[#212121] text-[0.65rem] font-black uppercase tracking-widest"
-                >
-                  Create User
+                  <FaTimes size={13} />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              {formError && (
+                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                  {formError}
+                </div>
+              )}
+
+              <form onSubmit={handleSave} className="space-y-5">
+                {!editingUser && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                        Username *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Rituja"
+                        value={form.username}
+                        onChange={(e) => setForm({ ...form, username: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                        Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="staff@lbcmoto.com"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                      Role Preset
+                    </label>
+                    <select
+                      value={form.role}
+                      onChange={(e) => handleRoleSelectInModal(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
+                    >
+                      <option value="admin">Super Admin (All Tabs)</option>
+                      <option value="manager">Store Manager</option>
+                      <option value="support">Order Support</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                      {editingUser ? "New Password (Optional)" : "Password *"}
+                    </label>
+                    <input
+                      type="password"
+                      required={!editingUser}
+                      placeholder={editingUser ? "Leave blank to keep current" : "Enter password"}
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
+                    />
+                  </div>
+                </div>
+
+                {/* PER-USER NAVBAR TAB ACCESS */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <label className="text-[0.65rem] font-black uppercase tracking-widest text-slate-700">
+                      Navbar Tabs Access ({form.permissions.length}/{ALL_PERMISSION_TABS.length} Unlocked)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setForm((p) => ({ ...p, permissions: ALL_PERMISSION_TABS.map((t) => t.key) }))}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[0.65rem] font-bold text-slate-700 cursor-pointer"
+                      >
+                        Unlock All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setForm((p) => ({ ...p, permissions: ["dashboard"] }))}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[0.65rem] font-bold text-slate-700 cursor-pointer"
+                      >
+                        Lock All (Dashboard Only)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto p-1">
+                    {ALL_PERMISSION_TABS.map((tab) => {
+                      const unlocked = form.permissions.includes(tab.key);
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => toggleTab(tab.key)}
+                          className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            unlocked
+                              ? "bg-emerald-50 border-emerald-300 text-emerald-900 shadow-xs"
+                              : "bg-slate-50 border-slate-200 text-slate-400 hover:border-slate-300"
+                          }`}
+                        >
+                          <span className="text-xs font-bold truncate">{tab.label}</span>
+                          {unlocked ? (
+                            <FaUnlock size={11} className="text-emerald-600 shrink-0" />
+                          ) : (
+                            <FaLock size={11} className="text-slate-400 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-black uppercase tracking-widest hover:bg-slate-200 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-6 py-2.5 rounded-xl bg-[#FECD08] text-[#212121] text-xs font-black uppercase tracking-widest hover:shadow-md disabled:opacity-50 cursor-pointer"
+                  >
+                    {saving ? "Saving..." : editingUser ? "Save Permissions" : "Create User"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
 
       <ConfirmModal
         isOpen={confirmModal.open}
