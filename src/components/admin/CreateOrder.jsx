@@ -742,7 +742,7 @@ const CreateOrder = () => {
                           </div>
                           <div className="flex items-center gap-2.5 shrink-0 ml-3">
                             <span className="text-xs font-black text-slate-900">
-                              Rs. {Number(prod.price).toLocaleString()}
+                              ₹{Number(prod.price).toLocaleString()}
                             </span>
                             <span className="text-[0.62rem] font-bold bg-slate-800 group-hover:bg-[#FECD08] text-[#212121] font-bold px-2.5 py-1 rounded-lg transition-colors">
                               + Add Base
@@ -809,7 +809,7 @@ const CreateOrder = () => {
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0 ml-2">
                                       <span className="text-xs font-black text-slate-900">
-                                        Rs. {Number(v.price || prod.price).toLocaleString()}
+                                        ₹{Number(v.price || prod.price).toLocaleString()}
                                       </span>
                                       <button
                                         type="button"
@@ -889,10 +889,10 @@ const CreateOrder = () => {
                                   onChange={(e) => handleSelectVariantForItem(index, e.target.value)}
                                   className="bg-white border border-slate-200 px-2 py-1 rounded-lg text-xs font-bold text-slate-900 outline-none focus:border-[#FECD08] shadow-sm max-w-[160px]"
                                 >
-                                  <option value="">Base Product (Rs. {Number(item.base_product_price || item.base_price).toLocaleString()})</option>
+                                  <option value="">Base Product (₹{Number(item.base_product_price || item.base_price).toLocaleString()})</option>
                                   {item.variants.map((v) => (
                                     <option key={v.id} value={v.color}>
-                                      {v.color} - Rs. {Number(v.price).toLocaleString()} ({v.stock_quantity ?? 0} in stock)
+                                      {v.color} - ₹{Number(v.price).toLocaleString()} ({v.stock_quantity ?? 0} in stock)
                                     </option>
                                   ))}
                                 </select>
@@ -927,7 +927,7 @@ const CreateOrder = () => {
                           {/* Catalog Price */}
                           <td className="py-3 px-3 text-right">
                             <span className={`text-xs font-bold ${isDiscounted ? "line-through text-slate-400" : "text-slate-800"}`}>
-                              Rs. {Number(item.base_price).toLocaleString()}
+                              ₹{Number(item.base_price).toLocaleString()}
                             </span>
                           </td>
 
@@ -966,7 +966,7 @@ const CreateOrder = () => {
                             </div>
                             {isDiscounted && (
                               <span className="text-[0.6rem] font-black text-emerald-600 block mt-0.5">
-                                Save Rs. {Number(savingPerUnit.toFixed(2)).toLocaleString()}/unit
+                                Save ₹{Number(savingPerUnit.toFixed(2)).toLocaleString()}/unit
                               </span>
                             )}
                           </td>
@@ -1006,7 +1006,7 @@ const CreateOrder = () => {
 
                           {/* Line Total */}
                           <td className="py-3 px-3 text-right text-xs font-black text-slate-900">
-                            Rs. {lineTotal.toLocaleString()}
+                            ₹{lineTotal.toLocaleString()}
                           </td>
 
                           {/* Remove Item */}
@@ -1107,21 +1107,21 @@ const CreateOrder = () => {
             <div className="space-y-3 pt-4 border-t border-slate-100 text-xs font-bold">
               <div className="flex justify-between text-slate-600">
                 <span>Items Total ({items.length} items):</span>
-                <span>Rs. {subtotal.toLocaleString()}</span>
+                <span>₹{subtotal.toLocaleString()}</span>
               </div>
               {orderDiscountAmount > 0 && (
                 <div className="flex justify-between text-[#b89000]">
                   <span>Extra Cart Discount:</span>
-                  <span>- Rs. {orderDiscountAmount.toLocaleString()}</span>
+                  <span>- ₹{orderDiscountAmount.toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between text-slate-600">
                 <span>Shipping Fee:</span>
-                <span>+ Rs. {numShipping.toLocaleString()}</span>
+                <span>+ ₹{numShipping.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center text-slate-900 text-base font-black pt-3 border-t border-slate-200">
                 <span>Grand Total:</span>
-                <span className="text-[#b89000]">Rs. {grandTotal.toLocaleString()}</span>
+                <span className="text-[#b89000]">₹{grandTotal.toLocaleString()}</span>
               </div>
             </div>
           </div>

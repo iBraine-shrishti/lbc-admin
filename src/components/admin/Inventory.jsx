@@ -8,13 +8,14 @@ const Inventory = () => {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [stockFilter, setStockFilter] = useState("All");
   const [changes, setChanges] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, itemsPerPage]);
+  }, [searchTerm, stockFilter, itemsPerPage]);
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/products/`)
@@ -87,11 +88,36 @@ const Inventory = () => {
     }
   };
 
-  const filteredProducts = products.filter(
-    (p) =>
+  const getEffectiveStock = (p) => {
+    if (Array.isArray(p.variants) && p.variants.length > 0) {
+      const tracked = p.variants.filter((v) => v.stock_quantity !== null && v.stock_quantity !== undefined);
+      if (tracked.length === 0) return null;
+      return tracked.reduce((sum, v) => sum + Number(v.stock_quantity || 0), 0);
+    }
+    return Number(p.stock_quantity ?? 0);
+  };
+
+  const lowStockCount = products.filter((p) => {
+    const s = getEffectiveStock(p);
+    return s !== null && s > 0 && s <= 5;
+  }).length;
+
+  const outOfStockCount = products.filter((p) => {
+    const s = getEffectiveStock(p);
+    return s !== null && s <= 0;
+  }).length;
+
+  const filteredProducts = products.filter((p) => {
+    const matchesSearch =
       p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.id.toString().includes(searchTerm),
-  );
+      p.id.toString().includes(searchTerm);
+    const s = getEffectiveStock(p);
+    const matchesStock =
+      stockFilter === "All" ||
+      (stockFilter === "LowStock" && s !== null && s > 0 && s <= 5) ||
+      (stockFilter === "OutOfStock" && s !== null && s <= 0);
+    return matchesSearch && matchesStock;
+  });
 
   return (
     <div className="space-y-8 animate-fadeInUp pb-20">
@@ -103,11 +129,33 @@ const Inventory = () => {
             <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-[#f59e0b] font-heading">Stock Management</span>
           </div>
           <h2 className="text-[2.2rem] font-black text-slate-900 uppercase tracking-tighter leading-none">Product <span className="text-slate-900 font-heading">Inventory</span></h2>
-          <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">Managing Stock Quantities</p>
+          <p className="text-[0.7rem] font-bold text-slate-500 uppercase tracking-widest mt-2">
+            Managing Stock Quantities
+            {lowStockCount > 0 && (
+              <span className="ml-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[0.6rem] font-black">
+                <FaExclamationTriangle size={10} /> {lowStockCount} Low Stock
+              </span>
+            )}
+            {outOfStockCount > 0 && (
+              <span className="ml-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[0.6rem] font-black">
+                {outOfStockCount} Out of Stock
+              </span>
+            )}
+          </p>
         </div>
         
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl w-[320px] focus-within:border-[#FECD08]/40 transition-all">
+          <select
+            value={stockFilter}
+            onChange={(e) => setStockFilter(e.target.value)}
+            className="bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl text-slate-700 text-[0.7rem] font-bold outline-none focus:border-[#FECD08] cursor-pointer"
+          >
+            <option value="All">All Stock ({products.length})</option>
+            <option value="LowStock">Low Stock ≤ 5 ({lowStockCount})</option>
+            <option value="OutOfStock">Out of Stock ({outOfStockCount})</option>
+          </select>
+
+          <div className="flex items-center bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl w-[280px] focus-within:border-[#FECD08]/40 transition-all">
             <FaSearch className="text-slate-500" />
             <input 
               type="text" 

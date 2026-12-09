@@ -17,6 +17,9 @@ import {
   FaBars,
   FaChevronLeft,
   FaTimes,
+  FaChartBar,
+  FaImages,
+  FaCog,
 } from "react-icons/fa";
 
 const AdminSidebar = ({
@@ -250,7 +253,6 @@ const AdminSidebar = ({
               {[
                 { name: "All Products", path: "/products" },
                 { name: "Add Product", path: "/add-product" },
-                { name: "Top Selling Items", path: "/top-selling" },
                 { name: "Categories", path: "/products/categories" },
                 { name: "Inventory", path: "/products/inventory" },
               ].map((sub) => (
@@ -488,6 +490,94 @@ const AdminSidebar = ({
             </div>
           )}
         </div>
+
+        {/* REPORTS */}
+        <Link
+          to="/reports"
+          title="Reports"
+          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
+            isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
+          } ${
+            isActive("/reports")
+              ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
+              : "text-slate-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <FaChartBar
+            className={`text-base shrink-0 ${
+              isActive("/reports")
+                ? "text-[#212121]"
+                : "text-slate-400 group-hover:text-[#FECD08]"
+            }`}
+          />
+          {(!isCollapsed || isMobileOpen) && <span>Reports</span>}
+        </Link>
+
+        {/* BANNERS */}
+        <Link
+          to="/banners"
+          title="Banners"
+          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
+            isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
+          } ${
+            isActive("/banners")
+              ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
+              : "text-slate-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <FaImages
+            className={`text-base shrink-0 ${
+              isActive("/banners")
+                ? "text-[#212121]"
+                : "text-slate-400 group-hover:text-[#FECD08]"
+            }`}
+          />
+          {(!isCollapsed || isMobileOpen) && <span>Banners</span>}
+        </Link>
+
+        {/* ADMIN USERS */}
+        <Link
+          to="/admin-users"
+          title="Admin Users"
+          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
+            isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
+          } ${
+            isActive("/admin-users")
+              ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
+              : "text-slate-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <FaUserShield
+            className={`text-base shrink-0 ${
+              isActive("/admin-users")
+                ? "text-[#212121]"
+                : "text-slate-400 group-hover:text-[#FECD08]"
+            }`}
+          />
+          {(!isCollapsed || isMobileOpen) && <span>Admin Users</span>}
+        </Link>
+
+        {/* SETTINGS */}
+        <Link
+          to="/settings"
+          title="Settings"
+          className={`flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-[0.75rem] font-bold tracking-tight transition-all duration-300 group ${
+            isCollapsed && !isMobileOpen ? "justify-center px-0" : ""
+          } ${
+            isActive("/settings")
+              ? "bg-[#FECD08] text-[#212121] shadow-lg shadow-[#FECD08]/20 font-black"
+              : "text-slate-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <FaCog
+            className={`text-base shrink-0 ${
+              isActive("/settings")
+                ? "text-[#212121]"
+                : "text-slate-400 group-hover:text-[#FECD08]"
+            }`}
+          />
+          {(!isCollapsed || isMobileOpen) && <span>Settings</span>}
+        </Link>
       </nav>
 
       {/* FOOTER USER / LOGOUT */}

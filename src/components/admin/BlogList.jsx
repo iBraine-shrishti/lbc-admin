@@ -12,6 +12,7 @@ import {
   FaAngleDoubleLeft,
   FaAngleDoubleRight,
 } from "react-icons/fa";
+import ConfirmModal from "./ConfirmModal";
 
 const BlogList = () => {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ const BlogList = () => {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/blog/`)
@@ -33,16 +35,23 @@ const BlogList = () => {
     setCurrentPage(1);
   }, [itemsPerPage]);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this field report permanently?")) return;
-    const token = localStorage.getItem("orm_admin_token");
-    await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/blog/${id}/`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Token ${token}`,
+  const handleDelete = (id) => {
+    setConfirmModal({
+      open: true,
+      title: "Delete Blog Post",
+      message: "Delete this field report permanently?",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/blog/${id}/`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Token ${token}`,
+          },
+        });
+        setPosts((prev) => prev.filter((p) => p.id !== id));
       },
     });
-    setPosts(posts.filter((p) => p.id !== id));
   };
 
   return (
@@ -245,6 +254,14 @@ const BlogList = () => {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

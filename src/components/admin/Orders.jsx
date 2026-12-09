@@ -18,11 +18,13 @@ import {
 } from "react-icons/fa";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { exportOrdersToExcel } from "../../utils/exportOrdersExcel";
+import ConfirmModal from "./ConfirmModal";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [activeTab, setActiveTab] = useState("All");
@@ -80,71 +82,73 @@ const Orders = () => {
     );
   };
 
-  const handleDeleteOrder = async (e, orderId, displayId) => {
+  const handleDeleteOrder = (e, orderId, displayId) => {
     e.stopPropagation();
-    if (!window.confirm(`Are you sure you want to delete Order #${displayId}? It will be moved to the Deleted log.`)) {
-      return;
-    }
+    setConfirmModal({
+      open: true,
+      title: "Delete Order",
+      message: `Are you sure you want to delete Order #${displayId}? It will be moved to the Deleted log.`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        try {
+          const res = await fetch(`${BASE_URL}/api/orders/${orderId}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Token ${token}` },
+          });
 
-    const token = localStorage.getItem("orm_admin_token");
-    try {
-      const res = await fetch(`${BASE_URL}/api/orders/${orderId}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Token ${token}` },
-      });
-
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setOrders((prev) =>
-          prev.map((o) =>
-            o.id === orderId
-              ? { ...o, is_deleted: true, deleted_at: data.deleted_at || new Date().toISOString(), deleted_by: data.deleted_by || "Admin" }
-              : o
-          )
-        );
-        alert(data.message || `Order #${displayId} moved to Deleted tab. You can view or restore it anytime.`);
-      } else {
-        alert("Failed to delete order. Please try again.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error deleting order.");
-    }
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            setOrders((prev) =>
+              prev.map((o) =>
+                o.id === orderId
+                  ? { ...o, is_deleted: true, deleted_at: data.deleted_at || new Date().toISOString(), deleted_by: data.deleted_by || "Admin" }
+                  : o
+              )
+            );
+          } else {
+            alert("Failed to delete order. Please try again.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error deleting order.");
+        }
+      },
+    });
   };
 
-  const handleRestoreOrder = async (e, orderId, displayId) => {
+  const handleRestoreOrder = (e, orderId, displayId) => {
     e.stopPropagation();
-    if (!window.confirm(`Restore Order #${displayId} back to active orders?`)) {
-      return;
-    }
+    setConfirmModal({
+      open: true,
+      title: "Restore Order",
+      message: `Restore Order #${displayId} back to active orders?`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        try {
+          const res = await fetch(`${BASE_URL}/api/orders/${orderId}/restore/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Token ${token}`,
+            },
+          });
 
-    const token = localStorage.getItem("orm_admin_token");
-    try {
-      const res = await fetch(`${BASE_URL}/api/orders/${orderId}/restore/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Token ${token}`,
-        },
-      });
-
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setOrders((prev) =>
-          prev.map((o) =>
-            o.id === orderId
-              ? { ...o, is_deleted: false, deleted_at: null, deleted_by: null }
-              : o
-          )
-        );
-        alert(data.message || `Order #${displayId} restored successfully.`);
-      } else {
-        alert("Failed to restore order. Please try again.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error restoring order.");
-    }
+          if (res.ok) {
+            setOrders((prev) =>
+              prev.map((o) =>
+                o.id === orderId
+                  ? { ...o, is_deleted: false, deleted_at: null, deleted_by: null }
+                  : o
+              )
+            );
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      },
+    });
   };
 
   useEffect(() => {
@@ -260,7 +264,7 @@ const Orders = () => {
       <div className="grid grid-cols-3 gap-6 max-lg:grid-cols-1">
         {[
           { label: "Active Orders", value: activeOrders.length, icon: <FaTruck />, trend: `${deletedOrders.length} in Deleted log` },
-          { label: "Active Revenue", value: `Rs. ${activeOrders.reduce((acc, o) => acc + Number(o.total_price), 0).toLocaleString()}`, icon: <FaCreditCard />, trend: "Gross Active Sales" },
+          { label: "Active Revenue", value: `₹${activeOrders.reduce((acc, o) => acc + Number(o.total_price), 0).toLocaleString()}`, icon: <FaCreditCard />, trend: "Gross Active Sales" },
           { label: "Unpaid Orders", value: activeOrders.filter((o) => !o.is_paid).length, icon: <FaCheckCircle />, trend: "Awaiting Payment" },
         ].map((kpi, i) => (
           <div key={i} className="bg-white shadow-sm backdrop-blur-xl border border-slate-200 p-8 rounded-[2rem] flex items-center justify-between group hover:border-[#FECD08]/20 transition-all">
@@ -423,7 +427,7 @@ const Orders = () => {
                               <span className="text-[0.7rem] font-bold text-slate-500">{order.items ? order.items.length : 0} items</span>
                             </td>
                             <td className="p-6 text-right">
-                              <span className="font-black text-slate-900 text-[0.8rem] tracking-tighter">Rs. {Number(order.total_price).toLocaleString()}</span>
+                              <span className="font-black text-slate-900 text-[0.8rem] tracking-tighter">₹{Number(order.total_price).toLocaleString()}</span>
                             </td>
                             <td className="p-6 text-right" onClick={(e) => e.stopPropagation()}>
                               {order.is_deleted ? (
@@ -556,6 +560,14 @@ const Orders = () => {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

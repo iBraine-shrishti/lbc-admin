@@ -34,6 +34,7 @@ import {
   FaSpinner,
 } from "react-icons/fa";
 import { lookupPincode } from "../../utils/addressLookup";
+import ConfirmModal from "./ConfirmModal";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -60,6 +61,12 @@ const OrderDetails = () => {
   const [showProductDropdown, setShowProductDropdown] = useState(false);
   const [isPushingShipway, setIsPushingShipway] = useState(false);
   const [isSendingInvoiceEmail, setIsSendingInvoiceEmail] = useState(false);
+  const [showRefundModal, setShowRefundModal] = useState(false);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundRestock, setRefundRestock] = useState(true);
+  const [refundReason, setRefundReason] = useState("");
+  const [isRefunding, setIsRefunding] = useState(false);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
 
   // Custom Note State
   const [isEditingNote, setIsEditingNote] = useState(false);
@@ -389,51 +396,102 @@ const OrderDetails = () => {
   };
 
   // Delete / Soft Delete Order
-  const handleDeleteOrder = async () => {
-    if (!window.confirm(`Are you sure you want to delete Order #${order.id}? It will be moved to the Deleted log.`)) {
-      return;
-    }
+  const handleDeleteOrder = () => {
+    setConfirmModal({
+      open: true,
+      title: "Delete Order",
+      message: `Are you sure you want to delete Order #${order.id}? It will be moved to the Deleted log.`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        try {
+          const res = await fetch(`${BASE_URL}/api/orders/${order.id}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Token ${token}` },
+          });
 
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            alert(data.message || `Order #${order.id} moved to Deleted log successfully.`);
+            navigate("/orders");
+          } else {
+            alert("Failed to delete order.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error deleting order.");
+        }
+      },
+    });
+  };
+
+  // Process Refund
+  const handleOpenRefundModal = () => {
+    setRefundAmount(String(order.total_amount ?? order.total ?? 0));
+    setRefundRestock(true);
+    setRefundReason("");
+    setShowRefundModal(true);
+  };
+
+  const handleProcessRefund = async (e) => {
+    e.preventDefault();
+    setIsRefunding(true);
     const token = localStorage.getItem("orm_admin_token");
     try {
-      const res = await fetch(`${BASE_URL}/api/orders/${order.id}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Token ${token}` },
+      const res = await fetch(`${BASE_URL}/api/orders/${order.id}/refund`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Token ${token}`,
+        },
+        body: JSON.stringify({
+          refund_amount: Number(refundAmount || 0),
+          restock: refundRestock,
+          reason: refundReason,
+        }),
       });
-
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        alert(data.message || `Order #${order.id} moved to Deleted log successfully.`);
-        navigate("/orders");
+        setOrder(data);
+        setShowRefundModal(false);
       } else {
-        alert("Failed to delete order.");
+        alert(data.error || "Failed to process refund.");
       }
     } catch (err) {
       console.error(err);
-      alert("Error deleting order.");
+      alert("Network error while processing refund.");
+    } finally {
+      setIsRefunding(false);
     }
   };
 
   // Restore Order
-  const handleRestoreOrder = async () => {
-    if (!window.confirm(`Restore Order #${order.id} back to active orders?`)) return;
-    const token = localStorage.getItem("orm_admin_token");
-    try {
-      const res = await fetch(`${BASE_URL}/api/orders/${order.id}/restore/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Token ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setOrder((prev) => ({ ...prev, is_deleted: false, deleted_at: null, deleted_by: null }));
-        alert(data.message || `Order #${order.id} restored successfully.`);
-      } else {
-        alert("Failed to restore order.");
-      }
-    } catch (e) {
-      console.error(e);
-      alert("Failed to restore order.");
-    }
+  const handleRestoreOrder = () => {
+    setConfirmModal({
+      open: true,
+      title: "Restore Order",
+      message: `Restore Order #${order.id} back to active orders?`,
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        const token = localStorage.getItem("orm_admin_token");
+        try {
+          const res = await fetch(`${BASE_URL}/api/orders/${order.id}/restore/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Token ${token}` },
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            setOrder((prev) => ({ ...prev, is_deleted: false, deleted_at: null, deleted_by: null }));
+            alert(data.message || `Order #${order.id} restored successfully.`);
+          } else {
+            alert("Failed to restore order.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error restoring order.");
+        }
+      },
+    });
   };
 
   // --- EDITING CONTROLLERS ---
@@ -895,6 +953,20 @@ const OrderDetails = () => {
             )}
           </button>
 
+          {!order.is_deleted && order.status !== "Refunded" && (
+            <button
+              type="button"
+              onClick={handleOpenRefundModal}
+              className="bg-amber-50 border border-amber-200 text-amber-800 px-5 py-3 rounded-xl text-[0.6rem] font-black uppercase tracking-[0.2em] transition-all hover:bg-amber-500 hover:text-white flex items-center gap-2 cursor-pointer"
+            >
+              <FaUndo size={10} /> Refund Order
+            </button>
+          )}
+          {order.refund_status === "Processed" && (
+            <span className="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[0.6rem] font-black uppercase tracking-widest">
+              Refunded ₹{Number(order.refund_amount || 0).toLocaleString()}
+            </span>
+          )}
           {order.is_deleted ? (
             <button
               type="button"
@@ -969,7 +1041,7 @@ const OrderDetails = () => {
             <div>
               <p className="text-xs font-black text-slate-900 uppercase tracking-wider">
                 Order-Level Discount Applied:{" "}
-                <span className="text-[#b89000]">Rs. {Number(order.discount_amount).toLocaleString()}</span>
+                <span className="text-[#b89000]">₹{Number(order.discount_amount).toLocaleString()}</span>
               </p>
               <p className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest">
                 {overallDiscountRatio > 0
@@ -1719,12 +1791,12 @@ const OrderDetails = () => {
                           {isItemDiscounted ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[0.6rem] font-black uppercase tracking-wider">
                               <FaTag size={8} />
-                              Discount: -Rs. {Number(itemDiscount).toLocaleString()} ({itemDiscountPercent}% off)
+                              Discount: -₹{Number(itemDiscount).toLocaleString()} ({itemDiscountPercent}% off)
                             </span>
                           ) : effectiveUnitDiscountWithOrder > 0 ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[0.6rem] font-bold uppercase tracking-wider">
                               <FaTag size={8} />
-                              Order Discount: ~{overallDiscountRatio.toFixed(1)}% off (-Rs. {effectiveUnitDiscountWithOrder.toFixed(2)}/unit)
+                              Order Discount: ~{overallDiscountRatio.toFixed(1)}% off (-₹{effectiveUnitDiscountWithOrder.toFixed(2)}/unit)
                             </span>
                           ) : (
                             <span className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">
@@ -1739,7 +1811,7 @@ const OrderDetails = () => {
                         {/* Catalog Price with Strikethrough if discounted */}
                         {isItemDiscounted && (
                           <div className="text-[0.65rem] font-bold text-slate-400 line-through">
-                            Catalog: Rs. {Number(origPrice).toLocaleString()}
+                            Catalog: ₹{Number(origPrice).toLocaleString()}
                           </div>
                         )}
 
@@ -1754,13 +1826,13 @@ const OrderDetails = () => {
 
                         {/* Line Total */}
                         <div className="text-[1.05rem] font-black text-slate-900 tracking-tight">
-                          Rs. {Number(lineTotal).toLocaleString()}
+                          ₹{Number(lineTotal).toLocaleString()}
                         </div>
 
                         {/* Line Savings if discounted */}
                         {lineSavings > 0 && (
                           <span className="text-[0.6rem] font-black text-emerald-600 uppercase tracking-wider">
-                            Save Rs. {Number(lineSavings).toLocaleString()}
+                            Save ₹{Number(lineSavings).toLocaleString()}
                           </span>
                         )}
                       </div>
@@ -1837,7 +1909,7 @@ const OrderDetails = () => {
                               </div>
                               <div className="flex items-center gap-2.5 shrink-0 ml-3">
                                 <span className="text-xs font-black text-slate-900">
-                                  Rs. {Number(prod.price).toLocaleString()}
+                                  ₹{Number(prod.price).toLocaleString()}
                                 </span>
                                 <span className="text-[0.62rem] font-bold bg-slate-800 group-hover:bg-[#FECD08] text-[#212121] font-bold px-2.5 py-1 rounded-lg transition-colors">
                                   + Add Base
@@ -1904,7 +1976,7 @@ const OrderDetails = () => {
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0 ml-2">
                                           <span className="text-xs font-black text-slate-900">
-                                            Rs. {Number(v.price || prod.price).toLocaleString()}
+                                            ₹{Number(v.price || prod.price).toLocaleString()}
                                           </span>
                                           <button
                                             type="button"
@@ -1991,7 +2063,7 @@ const OrderDetails = () => {
                                   isDisc ? "line-through text-slate-400" : "text-slate-800"
                                 }`}
                               >
-                                Rs. {Number(item.original_price).toLocaleString()}
+                                ₹{Number(item.original_price).toLocaleString()}
                               </span>
                             </td>
 
@@ -2044,7 +2116,7 @@ const OrderDetails = () => {
                               </div>
                               {isDisc && (
                                 <span className="text-[0.6rem] font-black text-emerald-600 block mt-1">
-                                  Save Rs. {savingPerUnit.toFixed(2)}/unit
+                                  Save ₹{savingPerUnit.toFixed(2)}/unit
                                 </span>
                               )}
                             </td>
@@ -2092,7 +2164,7 @@ const OrderDetails = () => {
                             {/* Line Total */}
                             <td className="py-4 px-3 text-right">
                               <span className="text-xs font-black text-slate-900">
-                                Rs. {Number(lineTotal.toFixed(2)).toLocaleString()}
+                                ₹{Number(lineTotal.toFixed(2)).toLocaleString()}
                               </span>
                             </td>
 
@@ -2226,7 +2298,7 @@ const OrderDetails = () => {
                   {isEditing ? editItems.length : order.items.length} items)
                 </span>
                 <span className="text-slate-900">
-                  Rs.{" "}
+                  ₹{" "}
                   {Number(
                     (isEditing ? editCatalogSubtotal : displayCatalogSubtotal).toFixed(2)
                   ).toLocaleString()}
@@ -2240,7 +2312,7 @@ const OrderDetails = () => {
                     <FaTag size={10} /> Product Discounts
                   </span>
                   <span>
-                    - Rs.{" "}
+                    - ₹{" "}
                     {Number(
                       (isEditing ? editItemDiscountsTotal : displayItemDiscountsTotal).toFixed(2)
                     ).toLocaleString()}
@@ -2255,7 +2327,7 @@ const OrderDetails = () => {
                     <FaPercentage size={10} /> Order Discount
                   </span>
                   <span>
-                    - Rs.{" "}
+                    - ₹{" "}
                     {Number(
                       (isEditing ? editOrderDiscountAmt : displayOrderDiscountAmt).toFixed(2)
                     ).toLocaleString()}
@@ -2268,7 +2340,7 @@ const OrderDetails = () => {
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex justify-between items-center text-xs font-black text-emerald-700 uppercase tracking-wider">
                   <span>Total Savings On Order</span>
                   <span>
-                    - Rs.{" "}
+                    - ₹{" "}
                     {Number(
                       (isEditing ? editTotalSavings : displayTotalSavings).toFixed(2)
                     ).toLocaleString()}
@@ -2278,12 +2350,12 @@ const OrderDetails = () => {
 
               <div className="flex justify-between text-[0.7rem] font-bold text-slate-700 uppercase tracking-widest">
                 <span>Shipping</span>
-                <span className="text-slate-900">Rs. 0.00</span>
+                <span className="text-slate-900">₹0.00</span>
               </div>
 
               <div className="flex justify-between text-[0.7rem] font-bold text-slate-700 uppercase tracking-widest">
                 <span>Tax (Included)</span>
-                <span className="text-slate-900">Rs. 0.00</span>
+                <span className="text-slate-900">₹0.00</span>
               </div>
 
               <div className="pt-6 mt-6 border-t border-slate-200 flex justify-between items-center">
@@ -2291,7 +2363,7 @@ const OrderDetails = () => {
                   Total Amount
                 </span>
                 <span className="text-2xl font-black text-[#b89000] tracking-tighter">
-                  Rs.{" "}
+                  ₹{" "}
                   {Number(
                     (isEditing ? editGrandTotal : order.total_price)
                   ).toLocaleString()}
@@ -2410,6 +2482,87 @@ const OrderDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* REFUND MODAL */}
+      {showRefundModal && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
+                Refund Order #{order?.id}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowRefundModal(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <FaTimes />
+              </button>
+            </div>
+            <form onSubmit={handleProcessRefund} className="space-y-4">
+              <div>
+                <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                  Refund Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 outline-none focus:border-[#FECD08]"
+                />
+              </div>
+              <div>
+                <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                  Reason (optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Customer request / damaged item..."
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 outline-none focus:border-[#FECD08]"
+                />
+              </div>
+              <label className="flex items-center gap-3 text-xs font-bold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={refundRestock}
+                  onChange={(e) => setRefundRestock(e.target.checked)}
+                  className="w-4 h-4 accent-[#FECD08]"
+                />
+                <span>Restock tracked inventory quantities</span>
+              </label>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowRefundModal(false)}
+                  className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-[0.65rem] font-black uppercase tracking-widest hover:bg-slate-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isRefunding}
+                  className="px-6 py-2.5 rounded-xl bg-rose-600 text-white text-[0.65rem] font-black uppercase tracking-widest hover:bg-rose-700 disabled:opacity-50"
+                >
+                  {isRefunding ? "Processing..." : "Confirm Refund"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

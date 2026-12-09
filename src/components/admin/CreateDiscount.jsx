@@ -545,7 +545,7 @@ const CreateDiscount = () => {
                             <div>
                               <div className="text-[0.7rem] font-black text-slate-900 line-clamp-1">{p.title}</div>
                               <div className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-wider">
-                                {p.category} {p.sku ? `• SKU: ${p.sku}` : ""} • Rs. {p.price}
+                                {p.category} {p.sku ? `• SKU: ${p.sku}` : ""} • ₹{p.price}
                               </div>
                             </div>
                           </div>
@@ -783,7 +783,7 @@ const CreateDiscount = () => {
                                 <div>
                                   <div className="text-[0.7rem] font-black text-slate-900">{v.color}</div>
                                   <div className="text-[0.55rem] font-bold text-slate-400">
-                                    {v.sku ? `SKU: ${v.sku} • ` : ""}Rs. {v.price || selectedProductForVariant.price}
+                                    {v.sku ? `SKU: ${v.sku} • ` : ""}₹{v.price || selectedProductForVariant.price}
                                   </div>
                                 </div>
                               </div>
@@ -939,7 +939,7 @@ const CreateDiscount = () => {
                   <FaCheckCircle className="text-[#b89000] shrink-0" size={12} />
                   <span className="text-[0.65rem] font-bold uppercase tracking-widest">
                     {formData.minimum_purchase_amount > 0
-                      ? `Min Purchase: Rs. ${formData.minimum_purchase_amount}`
+                      ? `Min Purchase: ₹${formData.minimum_purchase_amount}`
                       : "No Minimum Purchase"}
                   </span>
                 </div>

@@ -110,7 +110,7 @@ const Dashboard = () => {
         {[
           {
             label: "Total Sales",
-            value: `Rs. ${Number(stats?.summary?.gross_sales || 0).toLocaleString()}`,
+            value: `₹${Number(stats?.summary?.gross_sales || 0).toLocaleString()}`,
             icon: <FaMoneyBillWave className="text-slate-900" size={18} />,
             colorClass: "text-slate-900",
             link: "/orders"
@@ -193,7 +193,7 @@ const Dashboard = () => {
               <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mt-1">Order sales breakdown by date</p>
             </div>
             <div className="text-right">
-              <div className="text-xl font-black text-slate-900 tracking-tighter">Rs. {Number(stats?.summary?.gross_sales || 0).toLocaleString()}</div>
+              <div className="text-xl font-black text-slate-900 tracking-tighter">₹{Number(stats?.summary?.gross_sales || 0).toLocaleString()}</div>
               <span className="text-[0.55rem] font-black text-slate-700 uppercase tracking-widest">Aggregate Sales</span>
             </div>
           </div>

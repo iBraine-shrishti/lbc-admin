@@ -173,7 +173,7 @@ const CustomerDetails = () => {
               </div>
               <div className="py-4 flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                 <span className="text-slate-400">Total Spent</span>
-                <span className="text-[#b89000]">Rs. {Number(customer.total_spent || 0).toLocaleString()}</span>
+                <span className="text-[#b89000]">₹{Number(customer.total_spent || 0).toLocaleString()}</span>
               </div>
               <div className="py-4 space-y-2">
                 <span className="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest block">Last Known Location</span>
@@ -226,7 +226,7 @@ const CustomerDetails = () => {
 
                       <div className="flex items-center gap-4">
                         <span className="font-black text-xs text-slate-900">
-                          Rs. {Number(order.total_price || 0).toLocaleString()}
+                          ₹{Number(order.total_price || 0).toLocaleString()}
                         </span>
                         <span className={`px-2.5 py-0.5 rounded-full border text-[0.55rem] font-black uppercase tracking-wider ${
                           order.is_paid
@@ -255,7 +255,7 @@ const CustomerDetails = () => {
                             </span>
                           </div>
                           <span className="text-[0.7rem] text-slate-400 font-mono shrink-0">
-                            {item.quantity} x Rs. {Number(item.price).toLocaleString()}
+                            {item.quantity} x ₹{Number(item.price).toLocaleString()}
                           </span>
                         </div>
                       ))}

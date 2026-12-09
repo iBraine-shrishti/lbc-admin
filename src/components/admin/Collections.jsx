@@ -103,7 +103,7 @@ const Collections = () => {
               </thead>
               <tbody className="divide-y divide-white/[0.03]">
                 {collections.length > 0 ? (
-                  collections.map((col) => (
+                  collections.map((col, idx) => (
                     <tr
                       key={col.id}
                       onClick={() => navigate(`/products/categories/${col.id}`)}
@@ -123,7 +123,9 @@ const Collections = () => {
                       </td>
                       <td className="p-6">
                         <span className="font-bold text-slate-900 text-[0.9rem] uppercase tracking-tight group-hover:text-[#b89000] transition-colors">{col.title}</span>
-                        <div className="text-[0.5rem] font-black text-slate-300 uppercase tracking-[0.2em] mt-1">ID: 00{col.id}</div>
+                        <div className="text-[0.5rem] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">
+                          #{String(idx + 1).padStart(2, "0")}
+                        </div>
                       </td>
                       <td className="p-6 text-right">
                         <span className="px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[0.6rem] font-black text-slate-500 uppercase tracking-widest group-hover:text-[#b89000] group-hover:border-orm-gold/40 transition-all">

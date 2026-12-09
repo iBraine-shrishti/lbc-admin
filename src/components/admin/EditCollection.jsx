@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 
 import { resolveAdminImageUrl } from "../../utils/media";
+import ConfirmModal from "./ConfirmModal";
 
 const cleanImageUrl = (path) => resolveAdminImageUrl(path, "");
 
@@ -23,12 +24,15 @@ const EditCollection = () => {
   const isCreateMode = id === "new";
 
   const [collection, setCollection] = useState({ title: "", category: "", description: "" });
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [products, setProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formBanner, setFormBanner] = useState("");
 
   const token = localStorage.getItem("orm_admin_token");
 
@@ -67,6 +71,13 @@ const EditCollection = () => {
   };
 
   const handleSave = async () => {
+    if (!collection.title || !collection.title.trim()) {
+      setFieldErrors({ title: "Category title is required" });
+      setFormBanner("Please fill in the highlighted required fields.");
+      return;
+    }
+    setFieldErrors({});
+    setFormBanner("");
     setLoading(true);
     try {
       let url = isCreateMode
@@ -108,19 +119,15 @@ const EditCollection = () => {
             }
           }
         }
-        alert("Collection Saved Successfully");
-        navigate("/products/collections");
+        setFormBanner("");
+        navigate("/products/categories");
       } else {
         try {
           const errData = await response.json();
-          let errorMsg = "Error Saving Collection:\n";
-          Object.keys(errData).forEach((field) => {
-            const fieldErrors = Array.isArray(errData[field]) ? errData[field] : [errData[field]];
-            errorMsg += `\n• ${field.toUpperCase()}: ${fieldErrors.join(", ")}`;
-          });
-          alert(errorMsg);
+          if (errData.errors) setFieldErrors(errData.errors);
+          setFormBanner(errData.error || "Please check the highlighted fields and try again.");
         } catch (e) {
-          alert("Error Saving Collection. Please try again.");
+          setFormBanner("Error saving category. Please try again.");
         }
       }
     } catch (err) {
@@ -130,31 +137,35 @@ const EditCollection = () => {
     }
   };
 
-  const handleDelete = async () => {
-    const confirmDelete = window.confirm("Are you sure you want to permanently delete this collection? Products inside this collection will not be deleted, but they will be unassigned from this collection.");
-    if (!confirmDelete) return;
+  const handleDelete = () => {
+    setConfirmModal({
+      open: true,
+      title: "Delete Category",
+      message: "Are you sure you want to permanently delete this category? Products inside will not be deleted, only unassigned.",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        setLoading(true);
+        try {
+          const response = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/collections/${id}/`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Token ${token}`,
+            },
+          });
 
-    setLoading(true);
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/collections/${id}/`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Token ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        alert("Collection Deleted Successfully");
-        navigate("/products/collections");
-      } else {
-        alert("Failed to delete collection. Ensure you have the permissions.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("An error occurred while deleting.");
-    } finally {
-      setLoading(false);
-    }
+          if (response.ok) {
+            navigate("/products/collections");
+          } else {
+            alert("Failed to delete category. Ensure you have the permissions.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("An error occurred while deleting.");
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
   };
 
   const addToCollection = async (productObj) => {
@@ -254,23 +265,38 @@ const EditCollection = () => {
           <div className="bg-white shadow-sm backdrop-blur-xl border border-slate-200 p-8 rounded-[2rem] space-y-8">
             <div className="flex items-center gap-4 mb-2">
                <FaLayerGroup className="text-[#b89000]" />
-               <h3 className="text-[0.8rem] font-black text-slate-900 uppercase tracking-[0.2em]">Collection Details</h3>
+               <h3 className="text-[0.8rem] font-black text-slate-900 uppercase tracking-[0.2em]">Category Details</h3>
             </div>
+            {formBanner && (
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-700">
+                {formBanner}
+              </div>
+            )}
             
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Title</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Category Title <span className="text-rose-500">*</span>
+                </label>
                 <input
                   type="text"
                   value={collection.title}
-                  onChange={(e) => setCollection({ ...collection, title: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all"
-                  placeholder="e.g. Summer Collection"
+                  onChange={(e) => {
+                    setCollection({ ...collection, title: e.target.value });
+                    if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: "" }));
+                  }}
+                  className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all ${
+                    fieldErrors.title ? "border-rose-500 bg-rose-50/40" : "border-slate-200"
+                  }`}
+                  placeholder="e.g. Women T-shirts"
                 />
+                {fieldErrors.title && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.title}</p>
+                )}
               </div>
 
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Navbar Category</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Category Group</label>
                 <select
                   value={collection.category || ""}
                   onChange={(e) => setCollection({ ...collection, category: e.target.value })}
@@ -419,6 +445,14 @@ const EditCollection = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

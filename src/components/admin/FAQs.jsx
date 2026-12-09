@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FaPlus, FaTrash, FaEdit, FaTimes, FaQuestionCircle, FaCheck, FaExclamationCircle } from "react-icons/fa";
+import ConfirmModal from "./ConfirmModal";
 
 const FAQs = () => {
   const [faqs, setFaqs] = useState([]);
@@ -8,6 +9,7 @@ const FAQs = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState(null);
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
@@ -86,26 +88,32 @@ const FAQs = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (faqId) => {
-    if (!window.confirm("Are you sure you want to delete this FAQ?")) return;
-    try {
-      const res = await fetch(`${BASE_URL}/api/faqs/${faqId}/`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Token ${token}`
+  const handleDelete = (faqId) => {
+    setConfirmModal({
+      open: true,
+      title: "Delete FAQ",
+      message: "Are you sure you want to delete this FAQ?",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        try {
+          const res = await fetch(`${BASE_URL}/api/faqs/${faqId}/`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Token ${token}`
+            }
+          });
+          if (res.ok) {
+            loadData();
+          } else {
+            alert("Failed to delete FAQ.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Network error deleting FAQ.");
         }
-      });
-      if (res.ok) {
-        alert("FAQ deleted successfully!");
-        loadData();
-      } else {
-        alert("Failed to delete FAQ.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Network error deleting FAQ.");
-    }
+      },
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -442,6 +450,14 @@ const FAQs = () => {
         </div>,
         document.body
       )}
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
 
     </div>
   );

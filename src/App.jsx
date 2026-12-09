@@ -24,6 +24,11 @@ import EditBlog from "./components/admin/EditBlog";
 import BlogCategories from "./components/admin/BlogCategories";
 import FAQs from "./components/admin/FAQs";
 import Reviews from "./components/admin/Reviews";
+import Reports from "./components/admin/Reports";
+import Settings from "./components/admin/Settings";
+import Banners from "./components/admin/Banners";
+import AdminUsers from "./components/admin/AdminUsers";
+import NotFound from "./components/admin/NotFound";
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
 import ToastContainer from "./components/admin/ToastContainer";
 
@@ -37,7 +42,7 @@ function App() {
 
         {/* --- ADMIN LOGIN ROUTE (PUBLIC) --- */}
         <Route path="/admin" element={<AdminLogin />} />
-        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/admin-login" element={<Navigate to="/admin" replace />} />
 
         {/* --- PROTECTED ADMIN DASHBOARD ROUTES (PRIVATE) --- */}
         <Route element={<AdminProtectedRoute />}>
@@ -71,11 +76,15 @@ function App() {
             <Route path="blog/categories" element={<BlogCategories />} />
             <Route path="blog/new" element={<EditBlog />} />
             <Route path="blog/edit/:id" element={<EditBlog />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="banners" element={<Banners />} />
+            <Route path="admin-users" element={<AdminUsers />} />
+            <Route path="settings" element={<Settings />} />
           </Route>
         </Route>
         
-        {/* --- Catch all redirect to root --- */}
-        <Route path="*" element={<Navigate to="/admin" replace />} />
+        {/* --- 404 Not Found --- */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );

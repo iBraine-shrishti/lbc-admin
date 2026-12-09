@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FaStar, FaCheck, FaTimes, FaTrash } from "react-icons/fa";
+import ConfirmModal from "./ConfirmModal";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -7,7 +8,8 @@ const Reviews = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
-  const token = localStorage.getItem("admin_token");
+  const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
+  const token = localStorage.getItem("orm_admin_token") || localStorage.getItem("admin_token");
 
   const loadReviews = async () => {
     setLoading(true);
@@ -44,19 +46,26 @@ const Reviews = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this review permanently?")) return;
-    try {
-      const res = await fetch(`${API_BASE}/api/reviews/${id}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Token ${token}` },
-      });
-      if (res.ok) {
-        setReviews((prev) => prev.filter((r) => r.id !== id));
-      }
-    } catch (err) {
-      console.error("Delete review error:", err);
-    }
+  const handleDelete = (id) => {
+    setConfirmModal({
+      open: true,
+      title: "Delete Review",
+      message: "Are you sure you want to delete this review permanently?",
+      onConfirm: async () => {
+        setConfirmModal((prev) => ({ ...prev, open: false }));
+        try {
+          const res = await fetch(`${API_BASE}/api/reviews/${id}/`, {
+            method: "DELETE",
+            headers: { Authorization: `Token ${token}` },
+          });
+          if (res.ok) {
+            setReviews((prev) => prev.filter((r) => r.id !== id));
+          }
+        } catch (err) {
+          console.error("Delete review error:", err);
+        }
+      },
+    });
   };
 
   const counts = {
@@ -195,6 +204,14 @@ const Reviews = () => {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.open}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 };

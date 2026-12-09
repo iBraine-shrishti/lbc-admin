@@ -6,31 +6,90 @@ const CustomerSegments = () => {
   const navigate = useNavigate();
   const [segments, setSegments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("orm_admin_token");
-    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/customers/`, {
-      headers: { Authorization: `Token ${token}` },
-    })
-      .then((res) => res.json())
-      .then((customers) => {
-        const total = customers.length || 1;
-        const purchasedOnce = customers.filter((c) => c.orders_count >= 1).length;
-        const purchasedMore = customers.filter((c) => c.orders_count > 1).length;
-        const neverPurchased = customers.filter((c) => c.orders_count === 0).length;
-        const emailSubscribers = Math.floor(total * 0.4);
+    const base = import.meta.env.VITE_API_URL || "http://localhost:8000";
+    const headers = { Authorization: `Token ${token}` };
+
+    Promise.all([
+      fetch(`${base}/api/customers/`, { headers }).then((r) => (r.ok ? r.json() : [])),
+      fetch(`${base}/api/newsletter/`, { headers }).then((r) => (r.ok ? r.json() : [])),
+      fetch(`${base}/api/orders/`, { headers }).then((r) => (r.ok ? r.json() : [])),
+    ])
+      .then(([custData, subsData, ordersData]) => {
+        const customers = Array.isArray(custData) ? custData : [];
+        const subscribers = Array.isArray(subsData) ? subsData : [];
+        const orders = Array.isArray(ordersData) ? ordersData : [];
+
+        const total = customers.length;
+        const pct = (count) => (total > 0 ? `${Math.round((count / total) * 100)}%` : "0%");
+        const formatLatest = (arr) => {
+          if (!Array.isArray(arr) || arr.length === 0) return "No activity yet";
+          const latestTs = Math.max(
+            ...arr.map((x) => new Date(x.updated_at || x.created_at || 0).getTime()).filter(Boolean)
+          );
+          return latestTs > 0 ? new Date(latestTs).toLocaleDateString() : "—";
+        };
+
+        const purchasedOnce = customers.filter((c) => Number(c.orders_count || 0) >= 1);
+        const purchasedMore = customers.filter((c) => Number(c.orders_count || 0) > 1);
+        const neverPurchased = customers.filter((c) => Number(c.orders_count || 0) === 0);
+        const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+        const abandonedCheckouts = orders.filter(
+          (o) => !o.is_deleted && !o.is_paid && new Date(o.created_at).getTime() >= thirtyDaysAgo
+        );
 
         const generatedSegments = [
-          { id: 1, name: "Purchased at least once", count: purchasedOnce, percent: ((purchasedOnce / total) * 100).toFixed(0) + "%", updated: "Just now", icon: <FaUsers /> },
-          { id: 2, name: "Email Subscribers", count: emailSubscribers, percent: "40%", updated: "Just now", icon: <FaUserClock /> },
-          { id: 3, name: "Abandoned checkouts (30d)", count: 0, percent: "0%", updated: "Just now", icon: <FaHistory /> },
-          { id: 4, name: "Frequent Buyers", count: purchasedMore, percent: ((purchasedMore / total) * 100).toFixed(0) + "%", updated: "Just now", icon: <FaChartPie /> },
-          { id: 5, name: "New Registered Users", count: neverPurchased, percent: ((neverPurchased / total) * 100).toFixed(0) + "%", updated: "Just now", icon: <FaUsers /> },
+          {
+            id: 1,
+            name: "Purchased at least once",
+            count: purchasedOnce.length,
+            percent: pct(purchasedOnce.length),
+            updated: formatLatest(purchasedOnce),
+            icon: <FaUsers />,
+          },
+          {
+            id: 2,
+            name: "Newsletter Subscribers",
+            count: subscribers.length,
+            percent: total > 0 ? `${Math.min(100, Math.round((subscribers.length / total) * 100))}%` : "0%",
+            updated: formatLatest(subscribers),
+            icon: <FaUserClock />,
+          },
+          {
+            id: 3,
+            name: "Unpaid / Abandoned Checkouts (30d)",
+            count: abandonedCheckouts.length,
+            percent: orders.length > 0 ? `${Math.round((abandonedCheckouts.length / orders.length) * 100)}%` : "0%",
+            updated: formatLatest(abandonedCheckouts),
+            icon: <FaHistory />,
+          },
+          {
+            id: 4,
+            name: "Repeat Buyers",
+            count: purchasedMore.length,
+            percent: pct(purchasedMore.length),
+            updated: formatLatest(purchasedMore),
+            icon: <FaChartPie />,
+          },
+          {
+            id: 5,
+            name: "Registered Without Orders",
+            count: neverPurchased.length,
+            percent: pct(neverPurchased.length),
+            updated: formatLatest(neverPurchased),
+            icon: <FaUsers />,
+          },
         ];
         setSegments(generatedSegments);
         setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
 
   const getFilterType = (id) => {
@@ -62,7 +121,13 @@ const CustomerSegments = () => {
         <div className="p-6 border-b border-slate-200 bg-slate-50">
            <div className="flex items-center bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl w-full focus-within:border-orm-gold/50 transition-all">
               <FaSearch size={12} className="text-slate-500" />
-              <input type="text" placeholder="Search segments..." className="bg-transparent border-none outline-none ml-3 w-full text-[0.7rem] font-bold text-slate-900 placeholder:text-slate-300" />
+              <input
+                type="text"
+                placeholder="Search segments..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="bg-transparent border-none outline-none ml-3 w-full text-[0.7rem] font-bold text-slate-900 placeholder:text-slate-300"
+              />
            </div>
         </div>
 
@@ -85,7 +150,9 @@ const CustomerSegments = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.03]">
-                {segments.map((seg) => (
+                {segments
+                  .filter((seg) => seg.name.toLowerCase().includes(searchTerm.trim().toLowerCase()))
+                  .map((seg) => (
                   <tr
                     key={seg.id}
                     onClick={() => navigate(`/customers?segment=${getFilterType(seg.id)}`)}

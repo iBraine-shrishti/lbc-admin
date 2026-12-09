@@ -59,6 +59,8 @@ const AddProduct = () => {
 
   const [loading, setLoading] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formBanner, setFormBanner] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -450,6 +452,19 @@ const AddProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errs = {};
+    if (!formData.title || !formData.title.trim()) errs.title = "Product title is required";
+    const numPrice = Number(formData.price);
+    if (!Number.isFinite(numPrice) || numPrice <= 0) errs.price = "Valid price greater than 0 is required";
+    if (!formData.category || !formData.category.trim()) errs.category = "Select at least one category";
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs);
+      setFormBanner("Please fill in all required fields highlighted in red.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setFieldErrors({});
+    setFormBanner("");
     setLoading(true);
 
     const data = new FormData();
@@ -524,19 +539,14 @@ const AddProduct = () => {
       });
 
       if (response.ok) {
-        alert(isEditMode ? "Product Updated Successfully" : "Product Created Successfully");
         navigate("/products");
       } else {
         try {
           const errData = await response.json();
-          let errorMsg = "Error Saving Product:\n";
-          Object.keys(errData).forEach((field) => {
-            const fieldErrors = Array.isArray(errData[field]) ? errData[field] : [errData[field]];
-            errorMsg += `\n• ${field.toUpperCase()}: ${fieldErrors.join(", ")}`;
-          });
-          alert(errorMsg);
+          if (errData.errors) setFieldErrors(errData.errors);
+          setFormBanner(errData.error || "Please check the highlighted fields and try again.");
         } catch (e) {
-          alert("Error Saving Product. Please try again.");
+          setFormBanner("Error saving product. Please try again.");
         }
       }
     } catch (error) {
@@ -610,11 +620,19 @@ const AddProduct = () => {
                     type="text"
                     name="title"
                     value={formData.title}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all"
+                    onChange={(e) => {
+                      handleChange(e);
+                      if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: "" }));
+                    }}
+                    className={`w-full bg-slate-50 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none focus:border-[#FECD08] transition-all ${
+                      fieldErrors.title ? "border-rose-500 bg-rose-50/40" : "border-slate-200"
+                    }`}
                     placeholder="Enter product title..."
                     required
                   />
+                  {fieldErrors.title && (
+                    <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.title}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Slug</label>
@@ -887,7 +905,7 @@ const AddProduct = () => {
                       <img src={mainPreview} alt="Preview" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                       <button
                         type="button"
-                        className="absolute top-4 right-4 w-8 h-8 bg-slate-900/60 backdrop-blur-xl text-slate-900 rounded-lg flex items-center justify-center transition-all hover:bg-red-500"
+                        className="absolute top-4 right-4 w-8 h-8 bg-slate-900/80 backdrop-blur-xl text-white rounded-lg flex items-center justify-center transition-all hover:bg-red-600 cursor-pointer"
                         onClick={() => { setMainImage(null); setMainPreview(null); }}
                       >
                         <FaTimes size={10} />
@@ -1019,7 +1037,7 @@ const AddProduct = () => {
                 <button
                   type="button"
                   onClick={handleAddVariant}
-                  className="px-4 py-2 bg-slate-900 hover:bg-[#FECD08] text-[#212121] font-bold rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm"
+                  className="px-4 py-2 bg-[#FECD08] hover:bg-amber-400 text-[#212121] font-bold rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm cursor-pointer"
                 >
                   <FaPlus size={10} />
                   <span>Add variant</span>
@@ -1277,20 +1295,25 @@ const AddProduct = () => {
             <div className="space-y-6">
               <div className="space-y-2">
                 <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
-                  Auto-Assigned Category (From Collections)
+                  Auto-Assigned Category <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   name="category"
                   value={formData.category}
                   readOnly
-                  placeholder="Select a category in Collections below..."
-                  className="w-full bg-slate-100 border border-slate-200 p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none cursor-not-allowed"
+                  placeholder="Select a category below..."
+                  className={`w-full bg-slate-100 border p-4 rounded-xl text-slate-900 text-sm font-bold tracking-tight outline-none cursor-not-allowed ${
+                    fieldErrors.category ? "border-rose-500 bg-rose-50/40" : "border-slate-200"
+                  }`}
                 />
+                {fieldErrors.category && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.category}</p>
+                )}
               </div>
               
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Collections / Categories</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Categories</label>
                 <div className="max-h-[200px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 scrollbar-thin">
                   {collections.map((coll) => {
                     const isChecked = formData.collections?.includes(coll.id);
@@ -1401,18 +1424,28 @@ const AddProduct = () => {
             
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Price (RS)</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
+                  Price (₹) <span className="text-rose-500">*</span>
+                </label>
                 <input
                   type="number"
                   name="price"
                   value={formData.price}
-                  onChange={handleChange}
-                  className="w-full bg-[#FECD08]/5 border border-[#FECD08]/20 p-4 rounded-xl text-[#b89000] text-lg font-black tracking-tighter outline-none focus:bg-[#FECD08]/10 transition-all"
+                  onChange={(e) => {
+                    handleChange(e);
+                    if (fieldErrors.price) setFieldErrors((p) => ({ ...p, price: "" }));
+                  }}
+                  className={`w-full bg-[#FECD08]/5 border p-4 rounded-xl text-[#b89000] text-lg font-black tracking-tighter outline-none focus:bg-[#FECD08]/10 transition-all ${
+                    fieldErrors.price ? "border-rose-500 bg-rose-50/40" : "border-[#FECD08]/20"
+                  }`}
                   required
                 />
+                {fieldErrors.price && (
+                  <p className="text-xs font-bold text-rose-600 ml-1">{fieldErrors.price}</p>
+                )}
               </div>
               <div className="space-y-2">
-                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Old Price (RS)</label>
+                <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">Old Price (₹)</label>
                 <input
                   type="number"
                   name="old_price"

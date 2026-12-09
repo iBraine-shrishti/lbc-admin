@@ -162,8 +162,8 @@ const Customers = () => {
       <div className="grid grid-cols-3 gap-6 max-lg:grid-cols-1">
         {[
           { label: "Total Customers", value: realCustomers.length, icon: <FaUsers />, trend: "Active Users" },
-          { label: "Total Spent", value: `Rs. ${totalSpent.toLocaleString()}`, icon: <FaChessKing />, trend: "LTV" },
-          { label: "Subscribers", value: Math.min(realCustomers.length, (realCustomers.length / 2).toFixed(0)), icon: <FaShieldAlt />, trend: "Marketing Opt-in" },
+          { label: "Total Spent", value: `₹${totalSpent.toLocaleString()}`, icon: <FaChessKing />, trend: "LTV" },
+          { label: "Subscribers", value: realCustomers.filter((c) => c.email).length, icon: <FaShieldAlt />, trend: "Customer Emails" },
         ].map((kpi, i) => (
           <div key={i} className="bg-white shadow-sm backdrop-blur-xl border border-slate-200 p-8 rounded-[2rem] flex items-center justify-between group hover:border-[#FECD08]/20 transition-all">
             <div>
@@ -266,7 +266,7 @@ const Customers = () => {
                               </span>
                             </td>
                             <td className="p-6 text-right">
-                              <span className="font-black text-slate-900 text-[0.85rem] tracking-tighter">Rs. {Number(cust.total_spent || 0).toLocaleString()}</span>
+                              <span className="font-black text-slate-900 text-[0.85rem] tracking-tighter">₹{Number(cust.total_spent || 0).toLocaleString()}</span>
                             </td>
                             <td className="p-6 text-right" onClick={(e) => e.stopPropagation()}>
                               <button
