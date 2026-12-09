@@ -1,10 +1,87 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
-import { FaPlus, FaTrash, FaUserShield, FaTimes, FaLock, FaUnlock, FaSlidersH } from "react-icons/fa";
+import { FaPlus, FaTrash, FaUserShield, FaTimes, FaLock, FaUnlock, FaSlidersH, FaChevronDown, FaCheck } from "react-icons/fa";
 import ConfirmModal from "./ConfirmModal";
 import { ALL_PERMISSION_TABS, ROLE_PERMISSIONS, ROLE_LABELS, normalizeRole } from "../../utils/permissions";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+const ROLE_OPTIONS = [
+  { value: "admin", label: "Super Admin", hint: "Full Access" },
+  { value: "manager", label: "Store Manager", hint: "Store & Reports" },
+  { value: "support", label: "Order Support", hint: "Orders & Reviews" },
+];
+
+const RoleDropdown = ({ value, onChange, fullWidth = false, showHint = false }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  const current = ROLE_OPTIONS.find((o) => o.value === value) || ROLE_OPTIONS[0];
+
+  return (
+    <div ref={ref} className={`relative ${fullWidth ? "w-full" : "inline-block min-w-[170px]"}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+          open
+            ? "bg-white border-[#FECD08] ring-2 ring-[#FECD08]/25 shadow-xs"
+            : "bg-slate-50 border-slate-200 hover:border-slate-300"
+        }`}
+      >
+        <span className="text-xs font-bold text-slate-900 truncate">
+          {current.label}
+          {showHint && current.value === "admin" ? " (All Tabs)" : ""}
+        </span>
+        <FaChevronDown
+          size={10}
+          className={`text-slate-500 transition-transform duration-200 shrink-0 ${open ? "rotate-180 text-[#b89000]" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full mt-1.5 w-full min-w-[200px] rounded-xl bg-white border border-slate-200 shadow-xl z-[10000] p-1.5 space-y-0.5 animate-fadeInUp">
+          {ROLE_OPTIONS.map((opt) => {
+            const active = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#FECD08] text-[#212121] font-black"
+                    : "text-slate-700 hover:bg-slate-100 font-bold"
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="text-xs truncate">{opt.label}</div>
+                  {showHint && (
+                    <div className={`text-[0.6rem] ${active ? "text-[#212121]/75" : "text-slate-400"}`}>
+                      {opt.hint}
+                    </div>
+                  )}
+                </div>
+                {active && <FaCheck size={10} className="shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -192,14 +269,14 @@ const AdminUsers = () => {
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-[2rem] shadow-sm overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-[2rem] shadow-sm overflow-visible">
         {loading ? (
           <div className="py-40 flex flex-col items-center justify-center">
             <div className="w-10 h-10 border-t-2 border-orm-gold rounded-full animate-spin mb-4"></div>
             <span className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-500">Loading Staff...</span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
@@ -234,15 +311,10 @@ const AdminUsers = () => {
                         </div>
                       </td>
                       <td className="p-6">
-                        <select
+                        <RoleDropdown
                           value={roleKey}
-                          onChange={(e) => handleRoleChange(u, e.target.value)}
-                          className="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 outline-none focus:border-[#FECD08] cursor-pointer"
-                        >
-                          <option value="admin">Super Admin</option>
-                          <option value="manager">Store Manager</option>
-                          <option value="support">Order Support</option>
-                        </select>
+                          onChange={(val) => handleRoleChange(u, val)}
+                        />
                       </td>
                       <td className="p-6">
                         <div className="flex items-center gap-1.5 flex-wrap max-w-md">
@@ -372,15 +444,12 @@ const AdminUsers = () => {
                     <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
                       Role Preset
                     </label>
-                    <select
+                    <RoleDropdown
                       value={form.role}
-                      onChange={(e) => handleRoleSelectInModal(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#FECD08]"
-                    >
-                      <option value="admin">Super Admin (All Tabs)</option>
-                      <option value="manager">Store Manager</option>
-                      <option value="support">Order Support</option>
-                    </select>
+                      onChange={handleRoleSelectInModal}
+                      fullWidth
+                      showHint
+                    />
                   </div>
                   <div>
                     <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
