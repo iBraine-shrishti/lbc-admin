@@ -278,6 +278,7 @@ const AdminSidebar = ({
         )}
 
         {/* ORDERS GROUP */}
+        {hasPermission("orders") && (
         <div className="flex flex-col">
           <div
             title="Orders"
@@ -327,8 +328,10 @@ const AdminSidebar = ({
             </div>
           )}
         </div>
+        )}
 
         {/* CUSTOMERS GROUP */}
+        {hasPermission("customers") && (
         <div className="flex flex-col">
           <div
             title="Customers"
@@ -378,6 +381,7 @@ const AdminSidebar = ({
             </div>
           )}
         </div>
+        )}
 
         {/* DISCOUNTS */}
         {hasPermission("discount") && (
@@ -404,6 +408,7 @@ const AdminSidebar = ({
         )}
 
         {/* FAQS */}
+        {hasPermission("faqs") && (
         <Link
           to="/faqs"
           title="FAQs"
@@ -424,8 +429,10 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>FAQs</span>}
         </Link>
+        )}
 
         {/* REVIEWS */}
+        {hasPermission("reviews") && (
         <Link
           to="/reviews"
           title="Reviews"
@@ -446,6 +453,7 @@ const AdminSidebar = ({
           />
           {(!isCollapsed || isMobileOpen) && <span>Reviews</span>}
         </Link>
+        )}
 
         {/* BLOG GROUP */}
         {hasPermission("blog") && (
