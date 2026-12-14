@@ -22,7 +22,7 @@ const ConfirmModal = ({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden animate-fadeInUp"
+        className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6 flex items-start gap-4">
