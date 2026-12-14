@@ -954,20 +954,6 @@ const OrderDetails = () => {
             )}
           </button>
 
-          {!order.is_deleted && order.status !== "Refunded" && (
-            <button
-              type="button"
-              onClick={handleOpenRefundModal}
-              className="bg-amber-50 border border-amber-200 text-amber-800 px-5 py-3 rounded-xl text-[0.6rem] font-black uppercase tracking-[0.2em] transition-all hover:bg-amber-500 hover:text-white flex items-center gap-2 cursor-pointer"
-            >
-              <FaUndo size={10} /> Refund Order
-            </button>
-          )}
-          {order.refund_status === "Processed" && (
-            <span className="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[0.6rem] font-black uppercase tracking-widest">
-              Refunded ₹{Number(order.refund_amount || 0).toLocaleString()}
-            </span>
-          )}
           {order.is_deleted ? (
             <button
               type="button"
