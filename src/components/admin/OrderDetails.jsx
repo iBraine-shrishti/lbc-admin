@@ -1755,14 +1755,14 @@ const OrderDetails = () => {
                     >
                       <div className="w-20 h-20 bg-white border border-slate-200 rounded-2xl overflow-hidden group-hover:border-[#FECD08]/30 transition-all duration-500 flex-shrink-0 p-2">
                         <img
-                          src={getImageUrl(item.product?.image)}
-                          alt={item.product?.title}
+                          src={getImageUrl(item.product?.image || item.image || item.product_image)}
+                          alt={item.product?.title || item.title || item.product_title}
                           className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-slate-900 text-[0.9rem] uppercase tracking-tight mb-1 group-hover:text-[#b89000] transition-colors truncate">
-                          {item.product?.title}
+                          {item.product?.title || item.title || item.product_title}
                         </p>
                         <p className="text-[0.55rem] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">
                           SKU: {item.sku || item.product?.model_number || item.product?.sku || item.product?.id}
@@ -2267,7 +2267,7 @@ const OrderDetails = () => {
 
             <div className="p-8 bg-slate-50 border-t border-slate-200 text-right flex justify-between items-center">
               <span className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest">
-                Items count: {isEditing ? editItems.length : order.items.length} products
+                Items count: {(isEditing ? editItems : order.items).reduce((s, it) => s + Number(it.quantity || 1), 0)} products
               </span>
               <button className="bg-slate-100 border border-slate-200 text-slate-500 px-8 py-3 rounded-xl font-black text-[0.6rem] uppercase tracking-[0.2em] transition-all hover:bg-[#FECD08] hover:text-white hover:border-orm-gold">
                 Mark as Fulfilled
