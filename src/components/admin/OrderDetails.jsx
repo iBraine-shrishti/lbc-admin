@@ -296,11 +296,39 @@ const OrderDetails = () => {
     return () => clearTimeout(timer);
   }, [productQuery]);
 
-  // Download Invoice
-  const handleDownloadInvoice = () => {
+  // Download Invoice (same-page hidden iframe print/save PDF, no new tab/URL)
+  const handleDownloadInvoice = async () => {
     const token = localStorage.getItem("orm_admin_token") || "";
-    window.open(`${BASE_URL}/api/invoice/${id}/?token=${token}`, "_blank");
     setShowPrintMenu(false);
+    try {
+      const res = await fetch(`${BASE_URL}/api/invoice/${id}/?token=${token}`);
+      if (!res.ok) {
+        alert("Failed to load invoice.");
+        return;
+      }
+      const html = await res.text();
+      const iframe = document.createElement("iframe");
+      iframe.style.position = "fixed";
+      iframe.style.right = "0";
+      iframe.style.bottom = "0";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow?.document;
+      if (doc) {
+        doc.open();
+        doc.write(html);
+        doc.close();
+        setTimeout(() => {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+          setTimeout(() => iframe.remove(), 2000);
+        }, 350);
+      }
+    } catch {
+      alert("Network error while downloading invoice.");
+    }
   };
 
   // Send Invoice to Mail
