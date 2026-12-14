@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { FaExclamationTriangle, FaTimes } from "react-icons/fa";
 
 const ConfirmModal = ({
@@ -15,7 +16,7 @@ const ConfirmModal = ({
   const visible = Boolean(open || isOpen);
   if (!visible) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
       onClick={onCancel}
@@ -72,7 +73,8 @@ const ConfirmModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
