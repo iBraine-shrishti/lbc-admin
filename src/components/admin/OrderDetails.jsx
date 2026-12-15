@@ -228,7 +228,16 @@ const OrderDetails = () => {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        alert(`Shipway Sync Success: ${data.message || "Order successfully synced with Shipway!"}`);
+        setTracking({
+          synced: true,
+          awb: data.awb_number,
+          awb_number: data.awb_number,
+          courier_name: data.courier_name,
+          shipping_provider: data.shipping_provider,
+          tracking_url: data.tracking_url,
+          current_status: data.normalized_status || "PICKUP PENDING",
+        });
+        alert(`WareIQ Sync Success: ${data.message || "Order successfully synced!"}`);
         fetchTrackingDetails();
       } else {
         alert(`Shipway Sync Notice: ${data.message || "Could not push to Shipway."}`);
