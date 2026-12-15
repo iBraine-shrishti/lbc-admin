@@ -213,8 +213,8 @@ const OrderDetails = () => {
     }
   };
 
-  // Push / Sync Order to Shipway
-  const handlePushToShipway = async () => {
+  // Push / Sync Order to WareIQ (or Shipdaak fallback)
+  const handlePushToShipway = async (forceFallback = false) => {
     if (!order) return;
     setIsPushingShipway(true);
     const token = localStorage.getItem("orm_admin_token");
@@ -225,6 +225,7 @@ const OrderDetails = () => {
           "Content-Type": "application/json",
           Authorization: `Token ${token}`,
         },
+        body: JSON.stringify({ force_fallback: forceFallback }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -1701,14 +1702,24 @@ const OrderDetails = () => {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handlePushToShipway}
-                disabled={isPushingShipway}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-[0.6rem] font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
-              >
-                {isPushingShipway ? "Pushing..." : "Push to WareIQ Now (Test)"}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handlePushToShipway(false)}
+                  disabled={isPushingShipway}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-[0.6rem] font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
+                >
+                  {isPushingShipway ? "Pushing..." : "Push to WareIQ Now (Test)"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePushToShipway(true)}
+                  disabled={isPushingShipway}
+                  className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl text-[0.6rem] font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
+                >
+                  Test Shipdaak Fallback
+                </button>
+              </div>
             </div>
           )}
         </div>
