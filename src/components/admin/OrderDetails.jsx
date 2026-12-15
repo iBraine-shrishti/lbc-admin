@@ -238,7 +238,6 @@ const OrderDetails = () => {
           current_status: data.normalized_status || "PICKUP PENDING",
         });
         alert(`WareIQ Sync Success: ${data.message || "Order successfully synced!"}`);
-        fetchTrackingDetails();
       } else {
         alert(`Shipway Sync Notice: ${data.message || "Could not push to Shipway."}`);
       }
