@@ -219,7 +219,7 @@ const OrderDetails = () => {
     setIsPushingShipway(true);
     const token = localStorage.getItem("orm_admin_token");
     try {
-      const res = await fetch(`${BASE_URL}/api/orders/${order.id}/push-to-shipway/`, {
+      const res = await fetch(`${BASE_URL}/api/orders/${order.id}/create-shipment/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -957,7 +957,7 @@ const OrderDetails = () => {
               </>
             ) : (
               <>
-                <FaTruck size={12} /> Push to Shipway
+                <FaTruck size={12} /> Push to WareIQ (Test)
               </>
             )}
           </button>
@@ -1699,7 +1699,7 @@ const OrderDetails = () => {
                 disabled={isPushingShipway}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-[0.6rem] font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
               >
-                {isPushingShipway ? "Pushing..." : "Push to Shipway Now"}
+                {isPushingShipway ? "Pushing..." : "Push to WareIQ Now (Test)"}
               </button>
             </div>
           )}
