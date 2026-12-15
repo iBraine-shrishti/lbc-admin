@@ -365,6 +365,7 @@ const AdminSidebar = ({
               {[
                 { name: "All Customers", path: "/customers" },
                 { name: "Segments", path: "/customers/segments" },
+                { name: "Subscribers", path: "/customers/subscribers" },
               ].map((sub) => (
                 <Link
                   key={sub.path}
