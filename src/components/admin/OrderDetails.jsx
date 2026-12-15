@@ -1542,6 +1542,14 @@ const OrderDetails = () => {
               />
               {isFetchingTracking ? "Updating..." : "Refresh Live Status"}
             </button>
+            <button
+              type="button"
+              onClick={() => handlePushToShipway(true)}
+              disabled={isPushingShipway}
+              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-[0.6rem] font-black uppercase tracking-wider transition-all disabled:opacity-50 shadow-sm"
+            >
+              Test Shipdaak Fallback
+            </button>
           </div>
         </div>
 
