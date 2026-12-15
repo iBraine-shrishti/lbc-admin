@@ -18,6 +18,7 @@ import Customers from "./components/admin/Customers";
 import CustomerDetails from "./components/admin/CustomerDetails";
 import CustomerSegments from "./components/admin/CustomerSegments";
 import Subscribers from "./components/admin/Subscribers";
+import ContactInquiries from "./components/admin/ContactInquiries";
 import Discounts from "./components/admin/Discounts";
 import CreateDiscount from "./components/admin/CreateDiscount";
 import BlogList from "./components/admin/BlogList";
@@ -69,6 +70,7 @@ function App() {
             <Route path="customers/:email" element={<CustomerDetails />} />
             <Route path="customers/segments" element={<CustomerSegments />} />
             <Route path="customers/subscribers" element={<Subscribers />} />
+            <Route path="customers/inquiries" element={<ContactInquiries />} />
             <Route path="discount" element={<Discounts />} />
             <Route path="discounts/new" element={<CreateDiscount />} />
             <Route path="discounts/:id" element={<CreateDiscount />} />
