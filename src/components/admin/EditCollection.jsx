@@ -37,29 +37,69 @@ const EditCollection = () => {
   const token = localStorage.getItem("orm_admin_token");
 
   useEffect(() => {
-    if (!isCreateMode) {
-      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/collections/${id}/`, {
-        headers: { Authorization: `Token ${token}` },
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          setCollection(data);
-          if (data.image) {
-            setImagePreview(cleanImageUrl(data.image));
-          }
-        })
-        .catch((err) => console.error(err));
-    }
+    let cancelled = false;
+    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
+    const headers = { Authorization: `Token ${token}` };
 
-    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/products/`)
+    const applyCollection = (payload) => {
+      const data = payload?.collection || payload?.data || payload;
+      if (!data || typeof data !== "object") return false;
+
+      const nextCollection = {
+        ...data,
+        title: data.title ?? data.name ?? "",
+        category: data.category ?? data.category_group ?? "",
+        description: data.description ?? "",
+      };
+
+      if (!nextCollection.title && !nextCollection.category && !nextCollection.description) return false;
+      if (cancelled) return true;
+      setCollection(nextCollection);
+      setImagePreview(data.image ? cleanImageUrl(data.image) : null);
+      return true;
+    };
+
+    const loadCollection = async () => {
+      if (isCreateMode) return;
+
+      try {
+        const response = await fetch(`${apiBase}/api/collections/${id}/`, { headers });
+        if (!response.ok) throw new Error(`Category request failed (${response.status})`);
+        const data = await response.json();
+        if (applyCollection(data)) return;
+      } catch (err) {
+        console.error("Category detail load failed; trying category list:", err);
+      }
+
+      try {
+        const response = await fetch(`${apiBase}/api/collections/`, { headers });
+        if (!response.ok) throw new Error(`Category list request failed (${response.status})`);
+        const data = await response.json();
+        const list = Array.isArray(data) ? data : data?.collections || data?.data || [];
+        const selected = list.find((item) => String(item.id) === String(id));
+        if (selected) applyCollection(selected);
+      } catch (err) {
+        console.error("Category list fallback failed:", err);
+      }
+    };
+
+    loadCollection();
+
+    fetch(`${apiBase}/api/products/`)
       .then((res) => res.json())
       .then((data) => {
-        setAllProducts(data);
+        if (cancelled) return;
+        setAllProducts(Array.isArray(data) ? data : []);
         if (!isCreateMode) {
-          const inCollection = data.filter((p) => p.collections?.includes(parseInt(id)));
+          const inCollection = (Array.isArray(data) ? data : []).filter((p) => p.collections?.includes(parseInt(id)));
           setProducts(inCollection);
         }
-      });
+      })
+      .catch((err) => console.error("Category products load failed:", err));
+
+    return () => {
+      cancelled = true;
+    };
   }, [id, isCreateMode, token]);
 
   const handleImageChange = (e) => {
