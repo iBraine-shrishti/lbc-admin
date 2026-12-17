@@ -249,7 +249,7 @@ const Inventory = () => {
                               </td>
                               <td className="p-6 text-center">
                                 <div className="flex flex-col items-center gap-1">
-                                   <span className={`text-[0.7rem] font-black ${stock === null || stock === undefined ? "text-slate-400" : stock === 0 ? "text-red-500" : stock < 10 ? "text-amber-500" : "text-[#b89000]"} tracking-tight`}>
+                                   <span className={`text-[0.7rem] font-black ${stock === null || stock === undefined ? "text-slate-400" : stock === 0 ? "text-red-600" : stock < 10 ? "text-orange-500" : "text-emerald-600"} tracking-tight`}>
                                      {stock === null || stock === undefined ? "—" : `${stock} Items`}
                                    </span>
                                    {stock === 0 && <FaExclamationTriangle className="text-red-500 text-[0.6rem] animate-pulse" />}
