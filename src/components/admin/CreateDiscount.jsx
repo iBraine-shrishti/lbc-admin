@@ -31,7 +31,13 @@ const CreateDiscount = () => {
 
   const [formData, setFormData] = useState({
     code: "",
+    discount_type: "percentage",
     discount_percentage: "",
+    discount_amount: "",
+    buy_qty: "1",
+    get_qty: "1",
+    get_discount_percent: "100",
+    tiers_text: "",
     valid_from: "",
     valid_to: "",
     minimum_purchase_amount: "0",
@@ -92,7 +98,13 @@ const CreateDiscount = () => {
           const formatForInput = (isoString) => (isoString ? isoString.slice(0, 16) : "");
           setFormData({
             code: data.code || "",
+            discount_type: data.discount_type || "percentage",
             discount_percentage: data.discount_percentage ?? "",
+            discount_amount: data.discount_amount ?? "",
+            buy_qty: data.buy_qty ?? "1",
+            get_qty: data.get_qty ?? "1",
+            get_discount_percent: data.get_discount_percent ?? "100",
+            tiers_text: data.tiers_json || "",
             valid_from: formatForInput(data.valid_from),
             valid_to: formatForInput(data.valid_to),
             minimum_purchase_amount: data.minimum_purchase_amount || "0",
@@ -217,7 +229,7 @@ const CreateDiscount = () => {
       alert("Please enter or generate a coupon code.");
       return;
     }
-    if (!formData.discount_percentage) {
+    if (formData.discount_type === "percentage" && !formData.discount_percentage) {
       alert("Please specify discount percentage.");
       return;
     }
@@ -393,6 +405,27 @@ const CreateDiscount = () => {
                   <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
                     Discount Percentage (%)
                   </label>
+                  <div className="mb-4">
+                    <label className="block text-[0.65rem] font-black uppercase tracking-widest text-slate-500 mb-2">
+                      Discount Type *
+                    </label>
+                    <select
+                      name="discount_type"
+                      value={formData.discount_type}
+                      onChange={handleInputChange}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-900 focus:outline-none focus:border-[#FECD08]"
+                    >
+                      <option value="percentage">Percentage-off discount (e.g., 15% off)</option>
+                      <option value="fixed">Fixed-amount / flat discount (e.g., ₹500 off)</option>
+                      <option value="min_spend">Minimum-spend / threshold discount (e.g., ₹300 off above ₹1,999)</option>
+                      <option value="tiered">Tiered discount (e.g., 10% off ₹1,000+, 20% off ₹2,500+)</option>
+                      <option value="free_shipping">Free shipping coupon (unconditional or above cart value)</option>
+                      <option value="bogo">BOGO (Buy One, Get One Free)</option>
+                      <option value="buy_x_get_y">Buy X, Get Y at a discount (e.g., Buy 1, Get 1 at 50% off)</option>
+                    </select>
+                  </div>
+
+                  {formData.discount_type === "percentage" && (
                   <div className="relative">
                     <input
                       type="number"
