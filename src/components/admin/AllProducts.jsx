@@ -648,10 +648,10 @@ const AllProducts = () => {
                                 <button
                                   type="button"
                                   title="Edit Product"
-                                  className="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center transition-all hover:bg-[#FECD08] hover:text-white active:scale-90"
+                                  className="w-10 h-10 rounded-xl bg-slate-100 text-black flex items-center justify-center transition-all hover:bg-[#FECD08] active:scale-90"
                                   onClick={() => navigate(`/edit-product/${product.slug}`)}
                                 >
-                                  <FaEdit size={14} />
+                                  <FaEdit size={14} className="text-black" />
                                 </button>
                                 <button
                                   type="button"

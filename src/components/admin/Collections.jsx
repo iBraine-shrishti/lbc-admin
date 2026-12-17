@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FaPlus, FaImage, FaLayerGroup } from "react-icons/fa";
+import { FaPlus, FaImage, FaLayerGroup, FaEdit } from "react-icons/fa";
 import { useNavigate, Link } from "react-router-dom";
 
 const Collections = () => {
@@ -104,6 +104,7 @@ const Collections = () => {
                   <th width="100" className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Visual</th>
                   <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500">Category Name</th>
                   <th className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500 text-right">Product Count</th>
+                  <th width="100" className="p-6 text-[0.55rem] font-black uppercase tracking-[0.4em] text-slate-500 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.03]">
@@ -137,11 +138,25 @@ const Collections = () => {
                           {col.product_count || 0} products
                         </span>
                       </td>
+                      <td className="p-6 text-right">
+                        <button
+                          type="button"
+                          title={`Edit ${col.title}`}
+                          aria-label={`Edit ${col.title}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/products/categories/${col.id}`);
+                          }}
+                          className="w-10 h-10 rounded-xl bg-slate-100 text-black inline-flex items-center justify-center transition-all hover:bg-[#FECD08] active:scale-90"
+                        >
+                          <FaEdit size={14} className="text-black" />
+                        </button>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="4" className="p-20 text-center">
+                    <td colSpan="5" className="p-20 text-center">
                        <div className="space-y-4">
                           <p className="text-[0.6rem] font-black uppercase tracking-[0.4em] text-slate-300">No categories found</p>
                           <Link to="/products/categories/new" className="text-[#b89000] text-[0.65rem] font-black uppercase tracking-widest hover:underline">Create First Category &rarr;</Link>
