@@ -23,13 +23,25 @@ import ConfirmModal from "./ConfirmModal";
 
 const CATEGORIES = LBC_CATEGORIES;
 
+const toLocalDateTimeInput = (date) => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+};
+
+const getDefaultActiveDates = () => {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0);
+  const tomorrowEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 23, 59);
+  return { valid_from: toLocalDateTimeInput(start), valid_to: toLocalDateTimeInput(tomorrowEnd) };
+};
+
 const CreateDiscount = () => {
   const [confirmModal, setConfirmModal] = useState({ open: false, title: "", message: "", onConfirm: null });
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = !!id;
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     code: "",
     discount_type: "percentage",
     discount_percentage: "",
@@ -38,15 +50,15 @@ const CreateDiscount = () => {
     get_qty: "1",
     get_discount_percent: "100",
     tiers_text: "",
-    valid_from: "",
-    valid_to: "",
+    ...getDefaultActiveDates(),
+    is_active: true,
     minimum_purchase_amount: "0",
     applies_to: "all",
     products: [],
     categories: [],
     collections: [],
     variants: [],
-  });
+  }));
 
   const [allProducts, setAllProducts] = useState([]);
   const [allCollections, setAllCollections] = useState([]);
@@ -60,10 +72,13 @@ const CreateDiscount = () => {
 
   // Helper to resolve image URL
   const resolveImageUrl = (img) => {
-    if (!img) return null;
+    if (!img) return "/image/productbg.png";
     const str = img.toString().trim();
     if (str.startsWith("http://") || str.startsWith("https://")) {
       return str;
+    }
+    if (str.startsWith("/")) {
+      return `https://lbcmoto.vercel.app${str}`;
     }
     const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
     return `${baseUrl}${str.startsWith("/") ? "" : "/"}${str}`;
@@ -95,7 +110,7 @@ const CreateDiscount = () => {
       })
         .then((res) => res.json())
         .then((data) => {
-          const formatForInput = (isoString) => (isoString ? isoString.slice(0, 16) : "");
+          const formatForInput = (isoString) => (isoString ? toLocalDateTimeInput(new Date(isoString)) : "");
           setFormData({
             code: data.code || "",
             discount_type: data.discount_type || "percentage",
@@ -104,7 +119,15 @@ const CreateDiscount = () => {
             buy_qty: data.buy_qty ?? "1",
             get_qty: data.get_qty ?? "1",
             get_discount_percent: data.get_discount_percent ?? "100",
-            tiers_text: data.tiers_json || "",
+            tiers_text: (() => {
+              let tiers = data.tiers_json;
+              if (typeof tiers === "string") {
+                try { tiers = JSON.parse(tiers); } catch { tiers = []; }
+              }
+              return Array.isArray(tiers)
+                ? tiers.map((tier) => `${tier.minimum}:${tier.percent}%`).join(", ")
+                : "";
+            })(),
             valid_from: formatForInput(data.valid_from),
             valid_to: formatForInput(data.valid_to),
             minimum_purchase_amount: data.minimum_purchase_amount || "0",
@@ -113,6 +136,7 @@ const CreateDiscount = () => {
             categories: Array.isArray(data.categories) ? data.categories : [],
             collections: Array.isArray(data.collections) ? data.collections : [],
             variants: Array.isArray(data.variants) ? data.variants : [],
+            is_active: data.is_active !== false,
           });
         })
         .catch((err) => console.error("Coupon load error:", err));
@@ -229,8 +253,24 @@ const CreateDiscount = () => {
       alert("Please enter or generate a coupon code.");
       return;
     }
-    if (formData.discount_type === "percentage" && !formData.discount_percentage) {
-      alert("Please specify discount percentage.");
+    if (formData.discount_type === "percentage" && (Number(formData.discount_percentage) <= 0 || Number(formData.discount_percentage) > 100)) {
+      alert("Enter a percentage between 1 and 100.");
+      return;
+    }
+    if (["fixed", "min_spend"].includes(formData.discount_type) && Number(formData.discount_amount) <= 0) {
+      alert("Enter a discount amount greater than zero.");
+      return;
+    }
+    if (formData.discount_type === "buy_x_get_y" && (Number(formData.get_discount_percent) <= 0 || Number(formData.get_discount_percent) > 100)) {
+      alert("Enter a Get Y discount between 1 and 100.");
+      return;
+    }
+    if (formData.discount_type === "tiered" && !formData.tiers_text.split(",").some((part) => /^\s*\d+(?:\.\d+)?\s*:\s*(?:[1-9]\d?(?:\.\d+)?)\s*%?\s*$/.test(part))) {
+      alert("Add at least one valid tier, such as 1000:10%, 2500:20%.");
+      return;
+    }
+    if (formData.valid_from && formData.valid_to && new Date(formData.valid_to) <= new Date(formData.valid_from)) {
+      alert("End date must be after start date.");
       return;
     }
 
@@ -256,7 +296,17 @@ const CreateDiscount = () => {
     const token = localStorage.getItem("orm_admin_token");
     const payload = {
       code: formData.code.trim().toUpperCase(),
-      discount_percentage: parseInt(formData.discount_percentage, 10),
+      discount_type: formData.discount_type,
+      discount_percentage: Number(formData.discount_percentage) || 0,
+      discount_amount: Number(formData.discount_amount) || 0,
+      buy_qty: Number(formData.buy_qty) || 1,
+      get_qty: Number(formData.get_qty) || 1,
+      get_discount_percent: Number(formData.get_discount_percent) || 100,
+      tiers_json: formData.tiers_text.split(",").map((part) => {
+        const [, minimum, percent] = part.trim().match(/^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*%?$/) || [];
+        return minimum ? { minimum: Number(minimum), percent: Number(percent) } : null;
+      }).filter(Boolean),
+      is_active: formData.is_active,
       minimum_purchase_amount: formData.minimum_purchase_amount || "0.00",
       valid_from: formData.valid_from ? new Date(formData.valid_from).toISOString() : new Date().toISOString(),
       valid_to: formData.valid_to ? new Date(formData.valid_to).toISOString() : new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
@@ -642,7 +692,15 @@ const CreateDiscount = () => {
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                               {imgUrl ? (
-                                <img src={imgUrl} alt={p.title} className="w-full h-full object-cover" />
+                                <img
+                                  src={imgUrl}
+                                  alt={p.title}
+                                  onError={(e) => {
+                                    if (e.currentTarget.src.endsWith("/image/productbg.png")) return;
+                                    e.currentTarget.src = "/image/productbg.png";
+                                  }}
+                                  className="w-full h-full object-cover"
+                                />
                               ) : (
                                 <FaBoxOpen className="text-slate-300" size={14} />
                               )}
@@ -985,6 +1043,19 @@ const CreateDiscount = () => {
                 />
               </div>
             </div>
+
+            <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
+              <span>
+                <span className="block text-xs font-black uppercase tracking-widest text-slate-800">Coupon active</span>
+                <span className="block text-xs text-slate-500 mt-1">Inactive coupons cannot be applied at checkout.</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={formData.is_active}
+                onChange={(e) => setFormData((current) => ({ ...current, is_active: e.target.checked }))}
+                className="h-5 w-5 accent-emerald-600"
+              />
+            </label>
           </div>
         </div>
 
