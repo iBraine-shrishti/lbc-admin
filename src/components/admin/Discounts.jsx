@@ -32,11 +32,11 @@ const Discounts = () => {
 
   const getStatus = (coupon) => {
     const now = new Date();
-    const start = new Date(coupon.valid_from);
-    const end = new Date(coupon.valid_to);
-    if (!coupon.active) return "Inactive";
-    if (now.getTime() > end.getTime()) return "Expired";
-    if (now.getTime() < start.getTime()) return "Scheduled";
+    const start = coupon.valid_from ? new Date(coupon.valid_from) : null;
+    const end = coupon.valid_to ? new Date(coupon.valid_to) : null;
+    if (coupon.is_active === false) return "Inactive";
+    if (end && now.getTime() > end.getTime()) return "Expired";
+    if (start && now.getTime() < start.getTime()) return "Scheduled";
     return "Active";
   };
 
@@ -183,7 +183,13 @@ const Discounts = () => {
                                 </div>
                               </td>
                               <td className="p-6">
-                                <span className="font-black text-slate-900 text-[0.85rem] tracking-tighter">{c.discount_percentage}% OFF</span>
+                                <span className="font-black text-slate-900 text-[0.85rem] tracking-tighter">
+                                  {c.discount_type === "fixed" || c.discount_type === "min_spend" ? `₹${Number(c.discount_amount || 0)} OFF` :
+                                    c.discount_type === "free_shipping" ? "FREE SHIPPING" :
+                                    c.discount_type === "bogo" ? "BUY 1 GET 1" :
+                                    c.discount_type === "buy_x_get_y" ? `BUY ${c.buy_qty || 1} GET ${c.get_qty || 1}` :
+                                    c.discount_type === "tiered" ? "TIERED" : `${Number(c.discount_percentage || 0)}% OFF`}
+                                </span>
                               </td>
                               <td className="p-6">
                                 <span className="text-[0.7rem] font-bold text-slate-700 uppercase tracking-widest">0 USES</span>
