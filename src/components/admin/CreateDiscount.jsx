@@ -412,7 +412,7 @@ const CreateDiscount = () => {
                     <select
                       name="discount_type"
                       value={formData.discount_type}
-                      onChange={handleInputChange}
+                      onChange={handleChange}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-900 focus:outline-none focus:border-[#FECD08]"
                     >
                       <option value="percentage">Percentage-off discount (e.g., 15% off)</option>
@@ -439,6 +439,69 @@ const CreateDiscount = () => {
                     />
                     <FaPercent className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300" size={12} />
                   </div>
+                  )}
+
+                  {(formData.discount_type === "fixed" || formData.discount_type === "min_spend") && (
+                    <div className="mt-3">
+                      <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                        Flat Discount Amount (₹)
+                      </label>
+                      <input
+                        type="number"
+                        name="discount_amount"
+                        min="1"
+                        value={formData.discount_amount}
+                        onChange={handleChange}
+                        className="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl text-slate-900 text-sm font-bold outline-none focus:border-[#FECD08]"
+                        placeholder="500"
+                      />
+                    </div>
+                  )}
+
+                  {formData.discount_type === "tiered" && (
+                    <div className="mt-3">
+                      <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-500 mb-1.5">
+                        Tiered Rules (e.g. 1000:10%, 2500:20%)
+                      </label>
+                      <input
+                        type="text"
+                        name="tiers_text"
+                        value={formData.tiers_text}
+                        onChange={handleChange}
+                        className="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl text-slate-900 text-sm font-bold outline-none focus:border-[#FECD08]"
+                        placeholder="1000:10%, 2500:20%"
+                      />
+                    </div>
+                  )}
+
+                  {formData.discount_type === "free_shipping" && (
+                    <div className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">
+                      Free Shipping applies (use Minimum Purchase below for threshold, or 0 for unconditional).
+                    </div>
+                  )}
+
+                  {formData.discount_type === "bogo" && (
+                    <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                      Buy One, Get One Free (100% off the second item).
+                    </div>
+                  )}
+
+                  {formData.discount_type === "buy_x_get_y" && (
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[0.55rem] font-black uppercase text-slate-500 mb-1">Buy Qty (X)</label>
+                        <input type="number" name="buy_qty" min="1" value={formData.buy_qty} onChange={handleChange} className="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-sm font-bold" />
+                      </div>
+                      <div>
+                        <label className="block text-[0.55rem] font-black uppercase text-slate-500 mb-1">Get Qty (Y)</label>
+                        <input type="number" name="get_qty" min="1" value={formData.get_qty} onChange={handleChange} className="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-sm font-bold" />
+                      </div>
+                      <div>
+                        <label className="block text-[0.55rem] font-black uppercase text-slate-500 mb-1">Get Y % Off</label>
+                        <input type="number" name="get_discount_percent" min="1" max="100" value={formData.get_discount_percent} onChange={handleChange} className="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-sm font-bold" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <label className="text-[0.55rem] font-black text-slate-700 uppercase tracking-[0.3em] ml-1">
