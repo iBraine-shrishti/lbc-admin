@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { FaBars } from "react-icons/fa";
 import AdminSidebar from "./AdminSidebar";
-import OrderNotificationToast from "./OrderNotificationToast";
 
 const AdminLayout = () => {
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -53,7 +52,6 @@ const AdminLayout = () => {
         setIsMobileOpen={setIsMobileOpen}
       />
 
-      <OrderNotificationToast />
 
       {/* Main Content Area */}
       <div
